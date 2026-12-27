@@ -37,7 +37,7 @@ Dalej prowadzi **Pomoc** w górnym pasku programu.
 ### Podziękowania
 
 - **Dirk Koopman G1TLH**: za DXSpidera, bez którego tego programu by nie było.
-- **EA2CW**: za pracę nad DXSpiderem.
+- **Kin EA3CV**: za pracę nad DXSpiderem.
 
 ### Dla programistów
 
@@ -78,7 +78,7 @@ After that, **Help** in the top bar of the program guides you. The language butt
 ### Thanks
 
 - **Dirk Koopman G1TLH**, for DXSpider. Without it this program would not exist.
-- **EA2CW**, for the work on DXSpider.
+- **Kin EA3CV**, for the work on DXSpider.
 
 ### For developers
 
