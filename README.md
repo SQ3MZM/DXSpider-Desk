@@ -8,6 +8,22 @@ Program dla sysopów DX clusterów na DXSpiderze. Dodaje użytkowników i nody, 
 
 Program jest nieoficjalny: nie tworzą go ani nie sprawdzają autorzy DXSpidera. Do wersji 1.0.0 nazywał się Cluster Agent.
 
+### Jak to wygląda
+
+Znaki, adresy i hasła na obrazkach są zmyślone.
+
+**Mapa połączeń.** Widać, kto jest połączony, a kto nie. Kliknij node i wybierz, co z nim zrobić.
+
+![Mapa połączeń noda z listą użytkowników](docs/mapa-pl.png)
+
+**Nowy node.** Wypełniasz pola, a program układa komendy i skrypt połączenia. Możesz je skopiować albo kliknąć Wykonaj.
+
+![Formularz nowego noda i gotowe komendy](docs/node-pl.png)
+
+**Spoty na żywo.** Kliknięcie znaku, noda albo adresu IP pozwala go zablokować.
+
+![Lista spotów na żywo](docs/spoty-pl.png)
+
 ### Pobierz i zainstaluj
 
 1. Pobierz **DXSpider-Desk-Setup** ze strony [najnowszej wersji](../../releases/latest). To jeden plik, nic więcej nie jest potrzebne.
@@ -48,6 +64,22 @@ Ta część nie jest potrzebna, żeby używać programu. Do budowania potrzebny 
 A program for sysops of DX clusters running DXSpider. It adds users and nodes, shows a connection map, looks for causes of lost links, changes filters and blocks, and backs up the settings. It runs on your computer and connects to the server over SSH. Nothing has to be installed on the server.
 
 This is an unofficial program, not made or reviewed by the DXSpider authors. Up to version 1.0.0 it was called Cluster Agent.
+
+### What it looks like
+
+The callsigns, addresses and passwords in the pictures are made up.
+
+**Connection map.** See who is connected and who is not. Click a node and choose what to do with it.
+
+![Connection map of a node with its list of users](docs/mapa-en.png)
+
+**New node.** Fill in the fields and the program prepares the commands and the connect script. Copy them or click Run.
+
+![New node form and the prepared commands](docs/node-en.png)
+
+**Live spots.** Click a callsign, node or IP address to block it.
+
+![List of live spots](docs/spoty-en.png)
 
 ### Download and install
 
