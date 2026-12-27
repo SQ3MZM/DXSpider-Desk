@@ -7,12 +7,12 @@ let signature = '';
 let running = false;
 let withoutBackup = false;
 
-export function setForm(next, visible = true) {
+export function setForm(next, visible = true, wait = '') {
   if (running) return;
   const sig = JSON.stringify(next);
   $('#exec').hidden = !visible;
   $('#execRun').disabled = !next;
-  $('#execHint').textContent = next ? t('Program wykona komendy widoczne poniżej. Możesz też skopiować je i wkleić ręcznie.') : t('Przycisk włączy się, gdy uzupełnisz pola wymienione poniżej.');
+  $('#execHint').textContent = wait || (next ? t('Program wykona komendy widoczne poniżej. Możesz też skopiować je i wkleić ręcznie.') : t('Przycisk włączy się, gdy uzupełnisz pola wymienione poniżej.'));
   job = next;
   // Wynik zostaje na ekranie, dopóki ktoś nie zmieni formularza.
   if (sig === signature) return;

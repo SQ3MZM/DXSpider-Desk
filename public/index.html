@@ -70,6 +70,7 @@
         <label>Adres<input name="host" placeholder="dx.example.org"></label>
         <label class="short">Port<input name="port" value="7300" inputmode="numeric"></label>
       </div>
+      <input type="hidden" name="prompt"><p class="hint" id="promptInfo" role="status"></p>
       <label data-type="spider">Rodzaj połączenia<select name="link"></select></label>
       <label data-when="outgoing ssh">Klucz serwera partnera (chroni przed podszywaniem)<input name="theirHostKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>
       <label data-when="outgoing sshKey">Klucz mojego noda (trafi do wiadomości)<input name="myKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>

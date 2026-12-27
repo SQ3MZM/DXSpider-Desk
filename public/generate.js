@@ -1,10 +1,15 @@
 // Składnia według kodu DXSpider (gałąź mojo, 1.57). Bez DOM, używane też w testach.
 
 import { language, t } from './i18n.js';
+
+// Typ mówi tylko Twojemu DXSpiderowi, jak rozmawiać z partnerem. CLX dostaje zdalne komendy jako PC84/85 zamiast PC34/35,
+// a CLX i DXNet, inaczej niż AK1A, dostają też raporty WCY.
 export const NODE_TYPES = {
   spider: ['DXSpider', 'set/spider'],
   ccluster: ['CC Cluster', 'set/ccluster'],
   arcluster: ['AR-Cluster', 'set/arcluster'],
+  clx: ['CLX', 'set/clx'],
+  dxnet: ['DXNet', 'set/dxnet'],
   get ak1a() { return [t('AK1A / inny'), 'set/node']; },
 };
 
@@ -14,6 +19,10 @@ const PASSWORD = /^[A-Za-z0-9._-]{6,32}$/;
 const LOCATOR = /^[A-R]{2}\d\d([A-X]{2})?$/;
 const SSH_KEY = /^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)) AAAA[A-Za-z0-9+/]{40,300}={0,3}$/;
 const ROOT = /^\/[A-Za-z0-9._\/-]+$/;
+
+// O co node może pytać przy logowaniu. Skrypt połączenia czeka dokładnie na taki tekst, więc obcy tekst z sieci tu nie wejdzie.
+// DXNet pisze ze spacją: „Callsign :”.
+export const PROMPTS = ['login', 'callsign', 'call', 'sign', 'username', 'user'].flatMap((x) => [`${x}:`, `${x} :`]);
 
 // Jak łączymy się z nodem. SSH umie DXSpider od builda 978, po obu stronach.
 export const LINKS = {
@@ -114,8 +123,8 @@ export function newUser(input) {
   ]);
 }
 
-function connectScript(host, port, login, password, link = 'telnet') {
-  return lines('timeout 60', `connect ${link === 'telnet' ? 'telnet' : 'ssh'} ${host} ${port}`, `'login:' '${login}'`,
+function connectScript(host, port, login, password, link = 'telnet', prompt = 'login:') {
+  return lines('timeout 60', `connect ${link === 'telnet' ? 'telnet' : 'ssh'} ${host} ${port}`, `'${prompt}' '${login}'`,
     link === 'sshKey' ? 'auth key' : password && `'password:' '${password}'`);
 }
 
@@ -157,6 +166,7 @@ export function newNode(input) {
   const theirHostKey = outgoing && ssh ? r.key('theirHostKey', false) : '';
   const theirKey = !outgoing && link === 'sshKey' ? r.key('theirKey', true) : '';
   const myKey = outgoing && link === 'sshKey' ? r.key('myKey', false) : '';
+  const prompt = !ssh && PROMPTS.includes(input.prompt) ? input.prompt : 'login:';
   const myNode = r.call('myNode');
   const myHost = r.host('myHost', !outgoing);
   const myPort = r.port(ssh ? 'mySshPort' : 'myPort', !outgoing);
@@ -196,7 +206,7 @@ export function newNode(input) {
           // Plik z hasłem od początku czyta tylko właściciel.
           `if [ -e ${file} ]; then cp -p ${file} ${file}.bak; else ( umask 077; : > ${file} ); fi`,
           `cat > ${file} <<'KONIEC'`,
-          connectScript(host, port, myNode, theirPassword, link),
+          connectScript(host, port, myNode, theirPassword, link, prompt),
           'KONIEC',
           `chown --reference=${root}/connect ${file} 2>/dev/null || true`,
           `chmod 640 ${file}`,

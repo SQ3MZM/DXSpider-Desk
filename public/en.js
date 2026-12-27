@@ -1,5 +1,9 @@
 // Angielskie teksty programu. Klucz to tekst polski z kodu; {0}, {1} to wstawiane wartości.
 export const EN = {
+  "Sprawdzam, o co pyta node partnera. To potrwa kilka sekund.": "Checking what the partner's node asks for. This takes a few seconds.",
+  "Node odpowiada i pyta „{0}”. Skrypt połączenia jest do tego dopasowany.": "The node answers and asks “{0}”. The connect script is adjusted to that.",
+  "Node odpowiada, ale nie rozpoznaję jego prośby o znak. Skrypt będzie czekał na „login:”, jak u większości nodów.": "The node answers, but its request for a callsign is not recognised. The script will wait for “login:”, as with most nodes.",
+  "Node teraz nie odpowiada. Sprawdź adres i port. Skrypt będzie czekał na „login:”, jak u większości nodów.": "The node does not answer now. Check the address and port. The script will wait for “login:”, as with most nodes.",
   "Wiersz {0} jest rozbity na kilka (razem {1}). DXSpider wymaga całego zadania w jednym wierszu, więc teraz ono nie działa.": "Line {0} is split into several ({1} in total). DXSpider needs the whole job on one line, so now it does not work.",
   "Wiersz {0}: DXSpider aktualizuje się sam, bez robienia kopii. Z „check_build Y 10” zrobi ją przedtem i zostawi 10 ostatnich. Na serwerze musi być program rsync.": "Line {0}: DXSpider updates itself without making a backup. With “check_build Y 10” it makes one first and keeps the last 10. The rsync program must be on the server.",
   "Popraw w edytorze": "Fix in the editor",

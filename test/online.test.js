@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isPublic, listen, parseTarget } from '../lib/online.js';
+import net from 'node:net';
+import { askPrompt, greeting, isPublic, listen, parseTarget, promptOf } from '../lib/online.js';
+import { newNode } from '../public/generate.js';
 
 test('adresy: poprawne i odrzucone', () => {
   assert.deepEqual(parseTarget('dx.example.org 7300'), { host: 'dx.example.org', port: 7300 });
@@ -18,4 +20,36 @@ test('odmowa przekierowania to nie „node nie działa”', async () => {
   assert.equal(await listen((d) => d(Object.assign(new Error(), { reason: 1 }))), 'unknown');
   assert.equal(await listen((d) => d(Object.assign(new Error(), { reason: 2 }))), 'closed');
   assert.equal(await listen(() => {}, 50), 'closed');
+});
+
+test('pytanie o znak: różne programy, obcy tekst nie wchodzi do skryptu', () => {
+  assert.equal(promptOf('AR User program now at ver. 2.447\r\nPlease enter your call: \r\n\r\nlogin: '), 'login:');
+  assert.equal(promptOf('At the login prompt please enter your amateur radio callsign.\r\nPlease enter your call:'), 'call:');
+  assert.equal(promptOf('\xff\xfb\x01Your callsign: '), 'callsign:'); // CLX
+  assert.equal(promptOf('SR0XXX-11 DxNet. TELNET access\r\n\r\nCallsign : '), 'callsign :');
+  for (const x of ['', 'Welcome', 'login: ok\r\nWitaj', "x' '$(id)':", 'evil:']) assert.equal(promptOf(x), '', x);
+});
+test('powitanie w kawałkach: liczy się ostatnie pytanie, a program niczego nie wysyła', async () => {
+  let got = 0;
+  const server = net.createServer((s) => { s.on('data', (d) => { got += d.length; }); s.on('error', () => {}); s.write('Please enter your call: \r\n'); setTimeout(() => s.write('\r\nlogin: '), 60); });
+  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+  const { port } = server.address();
+  const open = (done) => { const s = net.connect(port, '127.0.0.1', () => done(null, s)); };
+  assert.deepEqual(await greeting(open, 3000, 300), { state: 'login', prompt: 'login:' });
+  // Serwer zabrania przekierowań: wystarczy odpowiedź widziana z tego komputera.
+  const refusing = { forwardOut: (...a) => a.at(-1)(Object.assign(new Error(), { reason: 1 })) };
+  assert.deepEqual(await askPrompt(refusing, { host: '127.0.0.1', port }), { prompt: 'login:', answers: true });
+  assert.equal(got, 0);
+  server.close();
+});
+test('skrypt połączenia czeka na to, o co pyta partner', () => {
+  const node = { type: 'arcluster', call: 'SR0XXX-3', direction: 'outgoing', host: 'a.example.org', port: '7300', pwMode: 'none', myNode: 'SR0AAA-2', myHost: 'dx.example.org', myPort: '7300', root: '/spider' };
+  const text = (more) => newNode({ ...node, ...more }).blocks.map((b) => b.text).join('\n');
+  assert.match(text({ prompt: 'call:' }), /^'call:' 'SR0AAA-2'$/m);
+  assert.match(text({ type: 'dxnet', prompt: 'callsign :' }), /^'callsign :' 'SR0AAA-2'$/m);
+  assert.match(text({}), /^'login:' 'SR0AAA-2'$/m);
+  assert.match(text({ prompt: "x' 'y" }), /^'login:' 'SR0AAA-2'$/m);
+  assert.match(text({ type: 'spider', link: 'sshPassword', theirPassword: 'abc12345', prompt: 'call:' }), /^'login:' 'SR0AAA-2'$/m); // zmyślone hasło, shipshape:allow-secret
+  assert.match(text({ type: 'clx' }), /^set\/clx SR0XXX-3$/m);
+  assert.match(text({ type: 'dxnet' }), /^set\/dxnet SR0XXX-3$/m);
 });

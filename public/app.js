@@ -68,13 +68,48 @@ async function copy(button, text) {
   setTimeout(() => { button.textContent = t('Kopiuj'); }, 1800);
 }
 
+// Nody pytają o znak różnie (login:, call:…), a skrypt połączenia musi czekać na właściwe słowo. Program sam odczytuje powitanie partnera.
+let asking = '';
+let asked = '';
+const usesPrompt = () => { const f = forms.node.elements; return f.direction.value === 'outgoing' && f.link.value === 'telnet'; };
+const forget = () => { asking = asked = ''; forms.node.elements.prompt.value = ''; $('#promptInfo').textContent = ''; };
+async function askPrompt() {
+  const f = forms.node.elements;
+  const [host, port] = [f.host.value.trim(), f.port.value.trim()];
+  const target = `${host} ${port}`;
+  if (!usesPrompt() || !/^[A-Za-z0-9][A-Za-z0-9.:-]*$/.test(host) || !/^\d{1,5}$/.test(port) || target === asked) return;
+  forget();
+  asking = asked = target;
+  const info = $('#promptInfo');
+  info.textContent = t('Sprawdzam, o co pyta node partnera. To potrwa kilka sekund.');
+  render();
+  let text;
+  let prompt = '';
+  try {
+    const r = await api('/api/node-prompt', { host, port });
+    prompt = r.prompt;
+    text = prompt ? t`Node odpowiada i pyta „${prompt}”. Skrypt połączenia jest do tego dopasowany.`
+      : r.answers ? t('Node odpowiada, ale nie rozpoznaję jego prośby o znak. Skrypt będzie czekał na „login:”, jak u większości nodów.')
+        : t('Node teraz nie odpowiada. Sprawdź adres i port. Skrypt będzie czekał na „login:”, jak u większości nodów.');
+  } catch (e) { text = message(e); }
+  // W tym czasie ktoś mógł wpisać inny adres.
+  if (asking !== target) return;
+  asking = '';
+  // Bez wyniku następne wyjście z pola sprawdzi jeszcze raz.
+  if (!prompt) asked = '';
+  f.prompt.value = prompt;
+  info.textContent = text;
+  render();
+}
+
 function render() {
   if (!forms[tab]) { setForm(null, false); $('#mineLabel').textContent = mine.elements.myNode.value.toUpperCase() || t('uzupełnij'); return; }
   const settings = Object.fromEntries(new FormData(mine));
   const form = forms[tab];
   const input = { ...Object.fromEntries(new FormData(form)), ...settings };
   const { errors, blocks } = makers[tab](input);
-  setForm(blocks.length ? { kind: tab, input } : null);
+  const wait = tab === 'node' && asking && usesPrompt();
+  setForm(blocks.length && !wait ? { kind: tab, input } : null, true, blocks.length && wait ? t('Sprawdzam, o co pyta node partnera. To potrwa kilka sekund.') : '');
   $('#mineLabel').textContent = settings.myNode.toUpperCase() || t('uzupełnij');
   const outgoing = forms.node.elements.direction.value === 'outgoing';
   const node = forms.node.elements;
@@ -85,6 +120,7 @@ function render() {
   // np. „outgoing ssh”: ja do nich, dowolny rodzaj SSH.
   forms.node.querySelectorAll('[data-when]').forEach((x) => { const [way, kind] = x.dataset.when.split(' '); x.hidden = way !== node.direction.value || !link.startsWith(kind); });
   $('#target').hidden = !outgoing;
+  $('#promptInfo').hidden = !usesPrompt();
   $('#theirs').hidden = !outgoing || link === 'sshKey';
   for (const f of [forms.user, forms.node]) f.querySelector('[data-pw]').hidden = f.elements.pwMode.value !== 'set';
   const change = forms.change.elements.action.value;
@@ -117,6 +153,9 @@ document.addEventListener('input', (e) => {
   if (e.target.form === mine) { saveMine(); map?.then((m) => m.mineChanged()); }
   render();
 });
+forms.node.addEventListener('input', (e) => { if (['host', 'port'].includes(e.target.name)) { forget(); render(); } });
+forms.node.addEventListener('change', (e) => { if (['host', 'port', 'direction', 'type', 'link'].includes(e.target.name)) askPrompt(); });
+forms.node.addEventListener('reset', forget);
 document.addEventListener('submit', (e) => e.preventDefault());
 document.addEventListener('reset', (e) => setTimeout(() => { fresh(e.target); render(); }));
 document.querySelectorAll('[data-gen]').forEach((b) => { b.onclick = () => { fresh(b.form); render(); }; });
