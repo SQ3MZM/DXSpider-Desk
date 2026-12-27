@@ -34,6 +34,11 @@ Dalej prowadzi **Pomoc** w górnym pasku programu.
 - Przed zmianą w użytkownikach i nodach program pyta i robi kopię.
 - Program pobiera z internetu publiczny katalog dxcluster.info, gdy sprawdzasz node. Danych o Tobie nie wysyła. Instalator pobiera od Microsoftu składnik WebView2, ale tylko gdy go brakuje.
 
+### Podziękowania
+
+- **Dirk Koopman G1TLH**: za DXSpidera, bez którego tego programu by nie było.
+- **EA2CW**: za pracę nad DXSpiderem.
+
 ### Dla programistów
 
 Ta część nie jest potrzebna, żeby używać programu. Do budowania potrzebny jest Node.js 24 i raz `npm install`. `start.cmd` otwiera program w przeglądarce, a własne okno ma wersja z instalatora. Testy: `npm test` (część potrzebuje `sh`, np. z Git for Windows). Instalator buduje polecenie `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`, gotowy plik jest w katalogu `wynik`. Przed budowaniem podnieś numer w `package.json`.
@@ -69,6 +74,11 @@ After that, **Help** in the top bar of the program guides you. The language butt
 - The server password and key passphrase are never saved.
 - The program asks and makes a backup before changing users and nodes.
 - From the internet it fetches the public dxcluster.info directory when you check a node. It sends no data about you. The installer downloads the WebView2 component from Microsoft, but only if it is missing.
+
+### Thanks
+
+- **Dirk Koopman G1TLH**, for DXSpider. Without it this program would not exist.
+- **EA2CW**, for the work on DXSpider.
 
 ### For developers
 
