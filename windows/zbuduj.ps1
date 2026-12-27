@@ -1,4 +1,4 @@
-﻿# Buduje instalator: wynik\DXSpider Desk <wersja>.exe. Niczego nie pobiera: Node.js bierze z tego komputera, kompilator z Windows, a WebView2 z katalogu webview2.
+﻿# Buduje instalator: wynik\DXSpider-Desk-Setup-<wersja>.exe. Niczego nie pobiera: Node.js bierze z tego komputera, kompilator z Windows, a WebView2 z katalogu webview2.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
@@ -32,8 +32,8 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = "$out\app.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 [IO.Compression.ZipFile]::CreateFromDirectory($work, $zip)
-$setup = "$out\DXSpider Desk $version.exe"
-Invoke-Compiler "/out:$setup", "/resource:$zip,app.zip", /r:System.IO.Compression.dll, /r:System.IO.Compression.FileSystem.dll, /r:Microsoft.CSharp.dll, "$PSScriptRoot\Setup.cs"
+$setup = "$out\DXSpider-Desk-Setup-$version.exe"
+Invoke-Compiler "/out:$setup", "/win32manifest:$PSScriptRoot\okno.manifest", "/resource:$zip,app.zip", /r:System.IO.Compression.dll, /r:System.IO.Compression.FileSystem.dll, /r:Microsoft.CSharp.dll, "$PSScriptRoot\Setup.cs"
 Remove-Item $work -Recurse -Force
 Remove-Item $zip, "$out\wersja.cs"
 Write-Output "$setup  $([math]::Round((Get-Item $setup).Length / 1MB)) MB"

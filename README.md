@@ -1,34 +1,42 @@
 # DXSpider Desk
 
-Program dla sysopów DX clusterów na DXSpiderze. [English below](#english)
+**[Polski](#polski)** · **[English](#english)**
 
-Dodaje użytkowników i nody, pokazuje mapę połączeń, szuka przyczyn zerwanych linków, zmienia filtry i blokady, robi kopie ustawień. Działa na Twoim komputerze i łączy się z serwerem przez SSH. Na serwerze nic nie trzeba instalować.
+## Polski
+
+Program dla sysopów DX clusterów na DXSpiderze. Dodaje użytkowników i nody, pokazuje mapę połączeń, szuka przyczyn zerwanych linków, zmienia filtry i blokady, robi kopie ustawień. Działa na Twoim komputerze i łączy się z serwerem przez SSH. Na serwerze nic nie trzeba instalować.
 
 Program jest nieoficjalny: nie tworzą go ani nie sprawdzają autorzy DXSpidera. Do wersji 1.0.0 nazywał się Cluster Agent.
 
-## Czego potrzeba
+### Pobierz i zainstaluj
 
-- 64-bitowy Windows 10 albo 11, przeglądarka nie jest potrzebna
+1. Pobierz **DXSpider-Desk-Setup** ze strony [najnowszej wersji](../../releases/latest). To jeden plik, nic więcej nie jest potrzebne.
+2. Otwórz pobrany plik. Windows może pokazać niebieskie ostrzeżenie, bo program nie ma płatnego podpisu. Kliknij **Więcej informacji**, a potem **Uruchom mimo to**. Rób tak tylko z plikiem z tej strony albo wprost od autora.
+
+   ![Najpierw Więcej informacji, potem Uruchom mimo to](docs/windows-pl.svg)
+3. Kliknij **Zainstaluj**. Program otworzy się sam, a jego ikona będzie na pulpicie.
+
+   ![Okno instalatora z przyciskiem Zainstaluj](docs/instalator-pl.png)
+
+Dalej prowadzi **Pomoc** w górnym pasku programu.
+
+**Nowsza wersja:** pobierz i otwórz tak samo. Ustawienia zostają, a otwarty program instalator zamknie sam. **Odinstalowanie:** w Ustawieniach Windows, na liście aplikacji.
+
+### Czego potrzeba
+
+- 64-bitowy Windows 10 albo 11, bez praw administratora
 - serwer z DXSpiderem 1.57 (mojo), do którego logujesz się przez SSH na dowolnym porcie, hasłem albo kluczem
 
-## Uruchomienie
+### Bezpieczeństwo
 
-1. Uruchom instalator `DXSpider Desk <wersja>.exe`. Nie potrzebuje praw administratora.
-2. Windows może ostrzec, że nie zna wydawcy, bo instalator nie ma płatnego podpisu. Wybierz „Więcej informacji”, a potem „Uruchom mimo to”, ale tylko gdy plik pochodzi ze strony tego projektu albo wprost od autora.
-3. Kliknij ikonę na pulpicie. Dalej prowadzi **Pomoc** w górnym pasku.
-
-Nowszą wersję instaluje się tak samo, na starą. Dane zostają. Odinstalujesz program w Ustawieniach Windows.
-
-## Dla osoby, która buduje program
-
-Potrzebny jest Node.js 24 i raz `npm install`. `start.cmd` otwiera program w przeglądarce, a własne okno ma wersja z instalatora. Testy: `npm test`. Instalator buduje polecenie `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`, gotowy plik jest w katalogu `wynik`. Przed budowaniem podnieś numer w `package.json`.
-
-## Bezpieczeństwo
-
-- Strona jest dostępna tylko z tego komputera.
+- Strona programu jest dostępna tylko z tego komputera.
 - Hasło do serwera ani hasło klucza nie są nigdzie zapisywane.
 - Przed zmianą w użytkownikach i nodach program pyta i robi kopię.
-- Program pobiera z internetu publiczny katalog dxcluster.info, gdy sprawdzasz node. Danych o Tobie nie wysyła.
+- Program pobiera z internetu publiczny katalog dxcluster.info, gdy sprawdzasz node. Danych o Tobie nie wysyła. Instalator pobiera od Microsoftu składnik WebView2, ale tylko gdy go brakuje.
+
+### Dla programistów
+
+Ta część nie jest potrzebna, żeby używać programu. Do budowania potrzebny jest Node.js 24 i raz `npm install`. `start.cmd` otwiera program w przeglądarce, a własne okno ma wersja z instalatora. Testy: `npm test` (część potrzebuje `sh`, np. z Git for Windows). Instalator buduje polecenie `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`, gotowy plik jest w katalogu `wynik`. Przed budowaniem podnieś numer w `package.json`.
 
 ## English
 
@@ -36,21 +44,35 @@ A program for sysops of DX clusters running DXSpider. It adds users and nodes, s
 
 This is an unofficial program, not made or reviewed by the DXSpider authors. Up to version 1.0.0 it was called Cluster Agent.
 
-You need 64-bit Windows 10 or 11 (no browser needed) and a server with DXSpider 1.57 (mojo) that you reach over SSH on any port, with a password or a key.
+### Download and install
 
-1. Run the installer `DXSpider Desk <version>.exe`. It needs no administrator rights.
-2. Windows may warn about an unknown publisher, because the installer has no paid signature. Choose “More info”, then “Run anyway”, but only if the file comes from this project's page or directly from the author.
-3. Click the icon on the desktop. The language button and **Help** are in the top bar.
+1. Download **DXSpider-Desk-Setup** from the [latest release](../../releases/latest) page. It is a single file and you need nothing else.
+2. Open the downloaded file. Windows may show a blue warning, because the program has no paid signature. Click **More info**, then **Run anyway**. Do this only with a file from this page or directly from the author.
 
-Install a newer version over the old one. Your data stays. You can uninstall the program in Windows Settings.
+   ![First More info, then Run anyway](docs/windows-en.svg)
+3. Click **Install**. The program opens by itself and its icon will be on the desktop.
 
-### Building
+   ![Installer window with the Install button](docs/instalator-en.png)
 
-You need Node.js 24 and one `npm install`. `start.cmd` opens the program in a browser; the installed version has its own window. Tests: `npm test` (they need `sh`, for example from Git for Windows, or some are skipped). Build the installer with `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`; the finished file is in the `wynik` folder. Raise the version in `package.json` first. Comments in the code are in Polish.
+After that, **Help** in the top bar of the program guides you. The language button is next to it.
+
+**Newer version:** download and open it the same way. Your settings stay, and the installer closes the program for you if it is open. **Uninstalling:** in Windows Settings, in the list of apps.
+
+### What you need
+
+- 64-bit Windows 10 or 11, no administrator rights
+- a server with DXSpider 1.57 (mojo) that you reach over SSH on any port, with a password or a key
 
 ### Security
 
-The page is available only from this computer. The server password and key passphrase are never saved. The program asks and makes a backup before changing users and nodes. From the internet it fetches the public dxcluster.info directory when you check a node. It sends no data about you.
+- The program's page is available only from this computer.
+- The server password and key passphrase are never saved.
+- The program asks and makes a backup before changing users and nodes.
+- From the internet it fetches the public dxcluster.info directory when you check a node. It sends no data about you. The installer downloads the WebView2 component from Microsoft, but only if it is missing.
+
+### For developers
+
+You do not need this part to use the program. Building requires Node.js 24 and one `npm install`. `start.cmd` opens the program in a browser; the installed version has its own window. Tests: `npm test` (some need `sh`, for example from Git for Windows). Build the installer with `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`; the finished file is in the `wynik` folder. Raise the version in `package.json` first. Comments in the code are in Polish.
 
 ## Licencja / License
 
