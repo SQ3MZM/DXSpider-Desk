@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DXSpider Desk</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>DXSpider Desk</h1>
+  <nav aria-label="Formularze">
+    <button type="button" data-tab="user" aria-pressed="true">Nowy użytkownik</button>
+    <button type="button" data-tab="node" aria-pressed="false">Nowy node</button>
+    <button type="button" data-tab="change" aria-pressed="false">Zmień lub usuń</button>
+    <button type="button" data-tab="map" aria-pressed="false">Mapa</button>
+    <button type="button" data-tab="spots" aria-pressed="false">Spoty</button>
+    <button type="button" data-tab="filters" aria-pressed="false">Filtry</button>
+    <button type="button" data-tab="users" aria-pressed="false">Użytkownicy</button>
+    <button type="button" data-tab="card" aria-pressed="false">Karta znaku</button>
+    <button type="button" data-tab="files" aria-pressed="false">Pliki</button>
+    <button type="button" data-tab="command" aria-pressed="false">Komenda</button>
+    <button type="button" data-tab="backups" aria-pressed="false">Kopie</button>
+    <button type="button" data-tab="mail" aria-pressed="false">Wiadomości</button>
+    <button type="button" data-tab="stats" aria-pressed="false">Statystyki</button>
+    <button type="button" data-tab="health" aria-pressed="false">Stan serwera</button>
+  </nav>
+  <a id="help" href="pomoc.html" target="_blank">Pomoc</a>
+  <button type="button" id="language"></button>
+</header>
+<main>
+  <div>
+    <form id="mine" autocomplete="off">
+      <details id="mineBox"><summary>Mój node: <b id="mineLabel"></b></summary>
+        <label>Znak noda<input name="myNode" placeholder="SR0XXX-2"></label>
+        <div class="row">
+          <label>Adres dla innych<input name="myHost" placeholder="dx.example.org"></label>
+          <label class="short">Port<input name="myPort" inputmode="numeric"></label>
+        </div>
+        <label>Katalog DXSpidera na serwerze<input name="root"></label>
+        <p class="hint">Zapamiętywane na tym komputerze.</p>
+      </details>
+    </form>
+    <form id="user" autocomplete="off">
+      <h2>Nowy użytkownik</h2>
+      <label>Znak<input name="call" placeholder="SP1ABC"></label>
+      <label>Imię<input name="name"></label>
+      <label>QTH<input name="qth"></label>
+      <label>Lokator<input name="locator" placeholder="KO00AA"></label>
+      <label>Hasło użytkownika na moim nodzie<select name="pwMode">
+        <option value="set">Nowe hasło (losowe)</option>
+        <option value="existing">Już nadane przez innego operatora</option>
+        <option value="none">Bez hasła / nie zmieniaj</option>
+      </select></label>
+      <label data-pw>Hasło (możesz wpisać inne)<span class="with"><input name="password"><button type="button" data-gen>Losuj nowe</button></span></label>
+      <label class="check"><input type="checkbox" name="register">Zarejestruj (gdy node wymaga rejestracji)</label>
+      <p class="hint">Polskie litery zamieniam na zwykłe, bo nie każdy program do clustra je pokaże.</p>
+      <button type="reset">Wyczyść</button>
+    </form>
+    <form id="node" autocomplete="off" hidden>
+      <h2>Nowy node</h2>
+      <fieldset><legend>Kto się łączy?</legend>
+        <label class="check"><input type="radio" name="direction" value="outgoing" checked>Ja do nich</label>
+        <label class="check"><input type="radio" name="direction" value="incoming">Oni do mnie</label>
+      </fieldset>
+      <label>Znak noda<input name="call" placeholder="SR0XXX-2"></label>
+      <label>Oprogramowanie<select name="type"></select></label>
+      <div class="row" id="target">
+        <label>Adres<input name="host" placeholder="dx.example.org"></label>
+        <label class="short">Port<input name="port" value="7300" inputmode="numeric"></label>
+      </div>
+      <label data-type="spider">Rodzaj połączenia<select name="link"></select></label>
+      <label data-when="outgoing ssh">Klucz serwera partnera (chroni przed podszywaniem)<input name="theirHostKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>
+      <label data-when="outgoing sshKey">Klucz mojego noda (trafi do wiadomości)<input name="myKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>
+      <div data-when="outgoing ssh"><button type="button" data-keys>Pobierz klucze</button><p class="hint" role="status"></p></div>
+      <label data-when="incoming sshKey">Klucz noda partnera (u niego: show/sshnodekey)<input name="theirKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>
+      <label data-when="incoming ssh">Mój port SSH dla nodów<input name="mySshPort" value="7322" inputmode="numeric"></label>
+      <label id="theirs">Hasło mojego noda u nich (od ich operatora, jeśli jest)<input name="theirPassword"></label>
+      <label>Hasło tego noda na moim nodzie<select name="pwMode">
+        <option value="set">Nowe hasło (losowe)</option>
+        <option value="existing">Już nadane przez innego operatora</option>
+        <option value="none">Bez hasła / nie zmieniaj</option>
+      </select></label>
+      <label data-pw>Hasło (możesz wpisać inne)<span class="with"><input name="password"><button type="button" data-gen>Losuj nowe</button></span></label>
+      <label class="check"><input type="checkbox" name="register">Zarejestruj (gdy node wymaga rejestracji)</label>
+      <button type="reset">Wyczyść</button>
+    </form>
+    <form id="change" autocomplete="off" hidden>
+      <h2>Zmień lub usuń</h2>
+      <label>Znak<input name="call" placeholder="SP1ABC albo SR0XXX-2"></label>
+      <label>Co zrobić<select name="action"></select></label>
+      <label data-for="password">Nowe hasło (możesz wpisać inne)<span class="with"><input name="password"><button type="button" data-gen>Losuj nowe</button></span></label>
+      <label data-for="transport">Rodzaj połączenia<select name="link"></select></label>
+      <label data-for="theirPassword transport">Hasło mojego noda u nich (od ich operatora)<input name="theirPassword"></label>
+      <div class="row" data-for="address transport">
+        <label>Nowy adres<input name="host" placeholder="dx.example.org"></label>
+        <label class="short">Port<input name="port" value="7300" inputmode="numeric"></label>
+      </div>
+      <label data-for="transport" data-ssh>Klucz serwera partnera (chroni przed podszywaniem)<input name="theirHostKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>
+      <div data-for="transport" data-ssh><button type="button" data-keys>Pobierz klucze</button><p class="hint" role="status"></p></div>
+      <label data-for="sshKey">Klucz publiczny, jeden wiersz<input name="theirKey" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></label>
+      <label data-for="privilege">Poziom uprawnień<select name="level"><option value="0">0 – zwykły użytkownik</option><option value="1">1 – zaufany użytkownik</option><option value="5">5 – pomocnik sysopa</option><option value="8">8 – sysop bez najważniejszych komend</option><option value="9">9 – pełna władza nad nodem</option></select></label>
+      <p class="hint" id="changeHint"></p>
+      <button type="button" id="backup">Zrób tylko kopię ustawień</button>
+      <p class="hint" id="backupInfo" role="status"></p>
+    </form>
+    <form id="server" autocomplete="off" hidden>
+      <h2>Serwer</h2>
+      <div id="serverFields">
+        <div id="profileBox" hidden><label>Zapisane serwery<select name="profile"></select></label><button type="button" id="profileDrop">Usuń z listy</button></div>
+        <div class="row">
+          <label>Adres<input name="host" required></label>
+          <label class="short">Port SSH<input name="port" value="22" inputmode="numeric"></label>
+        </div>
+        <label>Login<input name="username" required></label>
+        <label>Logowanie<select name="auth"><option value="password">hasłem</option><option value="key">kluczem SSH</option></select></label>
+        <label id="keyField" hidden>Plik klucza prywatnego na tym komputerze<input name="keyPath" spellcheck="false" placeholder="C:\Users\ja\.ssh\id_ed25519"></label>
+        <label><span id="passwordLabel">Hasło</span><input name="password" type="password" required autocomplete="off"></label>
+        <label>Znak do podglądu (może zostać pusty)<input name="viewer" placeholder="Twój znak z -9"></label>
+        <p class="hint">Hasło nie jest nigdzie zapisywane. Podgląd tylko odczytuje stan, ale loguje się do noda tym znakiem, więc będzie on widoczny jako zalogowany.</p>
+        <button type="submit" id="connect">Połącz</button>
+        <div id="trust" hidden>
+          <p>Pierwsze połączenie z tym serwerem. Jego odcisk klucza:</p>
+          <pre id="fingerprint"></pre>
+          <p class="hint">Hasło ani klucz nie zostały jeszcze użyte.</p>
+          <button type="button" id="trustYes">To mój serwer, połącz</button>
+        </div>
+      </div>
+      <p id="serverInfo" role="status"></p>
+      <button type="button" id="disconnect" hidden>Rozłącz</button>
+    </form>
+  </div>
+  <div>
+    <article id="exec">
+      <div><h3>Wykonaj na serwerze</h3><button type="button" id="execRun" disabled>Wykonaj</button></div>
+      <p class="hint" id="execHint"></p>
+      <div id="execConfirm" hidden><p id="execQuestion"></p><button type="button" id="execYes">Tak, wykonaj</button> <button type="button" id="execNo">Anuluj</button></div>
+      <div id="execLog" role="status"></div>
+    </article>
+    <section id="out" aria-label="Gotowe dane"></section>
+    <section id="map" aria-label="Mapa połączeń" hidden>
+      <p id="mapOff" class="empty"></p>
+      <article id="mapOn" hidden><p id="mapSummary"></p><section id="mapDetails"><div aria-live="polite"></div><p class="actions"></p></section><div id="mapPicture"></div><h4 id="mapUsersTitle"></h4><p class="actions" id="mapUsers"></p></article>
+      <article id="check" hidden>
+        <div><h3>Sprawdzenie serwera</h3><button type="button">Sprawdź serwer</button></div>
+        <p class="hint">Czy na tym serwerze zadziałają wszystkie funkcje programu. Tylko odczyt.</p>
+        <p id="checkInfo" role="status"></p>
+        <div id="checkTable"></div>
+      </article>
+      <article id="alerts" hidden>
+        <div><h3>Zerwane linki</h3><button type="button"></button></div>
+        <p class="hint" id="alertsInfo"></p>
+        <p id="alertsWaiting"></p>
+        <ul id="alertsList" aria-live="polite"></ul>
+      </article>
+      <article id="overview" hidden>
+        <div><h3>Przegląd wszystkich partnerów</h3><button type="button">Sprawdź wszystkich</button></div>
+        <p class="hint">Tylko odczyt. Sprawdza każdego niepołączonego partnera, więc przy wielu może to potrwać minutę lub dłużej.</p>
+        <p id="overviewInfo" role="status"></p>
+        <div id="overviewTable"></div>
+      </article>
+      <article id="logs" hidden>
+        <h3>Sprawdź połączenie ze znakiem</h3>
+        <p class="hint">Program zajrzy do logów, sprawdzi, czy node odpowiada, i poszuka go w katalogu dxcluster.info.</p>
+        <form class="with" autocomplete="off"><input name="call" aria-label="Znak" placeholder="SR0XXX-2"><button type="submit">Sprawdź</button></form>
+        <div id="netResult" aria-live="polite"></div>
+        <div id="pastResult" aria-live="polite"></div>
+        <div id="logResult" aria-live="polite"></div>
+      </article>
+    </section>
+    <section id="spots" aria-label="Spoty i blokady" hidden>
+      <article id="suspects" hidden>
+        <h3>Podejrzane spoty</h3>
+        <p class="hint">Tylko wskazówki z ostatnich spotów. Spotowanie siebie bywa uczciwe, np. z terenu. Zanim zablokujesz, zobacz spoty.</p>
+        <div></div>
+      </article>
+      <article>
+        <h3>Spoty na żywo</h3>
+        <p class="hint">Kliknij znak, node albo adres, żeby go zablokować. Program najpierw zapyta.</p>
+        <section id="blockAsk"></section>
+        <p id="blockInfo" role="status"></p>
+        <form class="with" autocomplete="off"><input name="q" aria-label="Szukaj w spotach" placeholder="Znak, node, adres albo komentarz"></form>
+        <p class="hint" id="spotsInfo"></p>
+        <div id="spotsTop"></div>
+        <div id="spotsTable"></div>
+      </article>
+      <article>
+        <h3>Blokady</h3>
+        <form id="blockAdd" class="with" autocomplete="off"><select name="list" aria-label="Co zablokować"><option value="spotter">Nadawca</option><option value="dx">Znak DX</option><option value="node">Node</option><option value="ip">Adres IP</option><option value="word">Słowo</option></select><input name="value" aria-label="Znak, adres albo słowo"><button type="submit">Zablokuj</button></form>
+        <p class="hint">Kliknij pozycję, żeby zdjąć blokadę.</p>
+        <div id="blockLists"></div>
+      </article>
+    </section>
+    <section id="filters" aria-label="Filtry spotów" hidden>
+      <article>
+        <h3>Filtry spotów</h3>
+        <p class="hint">Filtr decyduje, które spoty node wysyła partnerowi lub użytkownikowi, a które od niego przyjmuje.</p>
+        <section id="filterAsk"></section>
+        <p id="filterInfo" role="status"></p>
+        <div id="filterTable"></div>
+      </article>
+      <article>
+        <h3>Nowy filtr</h3>
+        <form autocomplete="off">
+          <label>Znak<input name="call" list="filterCalls" placeholder="SR0XXX-2"></label>
+          <datalist id="filterCalls"><option value="node_default">wszystkie nody bez własnego filtra</option><option value="user_default">wszyscy użytkownicy bez własnego filtra</option></datalist>
+          <label>Które spoty<select name="direction"><option value="out">Wysyłane do niego</option><option value="in">Przyjmowane od niego</option></select></label>
+          <fieldset><legend>Odrzuć emisje</legend><p class="actions" id="filterModes"></p></fieldset>
+          <fieldset><legend>Przepuszczaj tylko pasma (nic nie zaznaczone: wszystkie)</legend><p class="actions" id="filterBands"></p></fieldset>
+          <label>Przepuszczaj tylko od nadawców z (w przybliżeniu)<select name="area"></select></label>
+          <label>Przepuszczaj tylko znaki DX z krajów (puste: wszystkie)<input name="countries" placeholder="SP, DL, 9A"></label>
+          <p class="hint" id="filterPreview" aria-live="polite"></p>
+          <button type="submit" disabled>Ustaw filtr</button>
+        </form>
+      </article>
+    </section>
+    <section id="mail" aria-label="Wiadomości" hidden>
+      <article><section id="mailAsk"></section><p id="mailInfo" role="status"></p>
+        <h3>Powitanie</h3>
+        <form autocomplete="off"><label>Tekst, który widzi każdy po zalogowaniu<textarea name="text" rows="10" spellcheck="false"></textarea></label><p class="hint" id="motdHint"></p><button type="submit">Zapisz powitanie</button></form>
+      </article>
+      <article>
+        <h3>Ogłoszenie</h3>
+        <form autocomplete="off"><label>Treść<input name="text" maxlength="200"></label><label>Do kogo<select name="scope"><option value="local">Użytkownicy mojego noda</option><option value="full">Cała sieć clusterów na świecie</option></select></label><button type="submit">Wyślij ogłoszenie</button></form>
+      </article>
+      <article>
+        <h3>Poczta sysopa</h3>
+        <p class="hint">Wiadomości do Ciebie, od Ciebie i biuletyny. Prywatnej poczty innych osób program nie pokazuje.</p>
+        <section id="mailOpen"></section>
+        <div id="mailList"></div>
+        <h4>Nowa wiadomość</h4>
+        <form autocomplete="off"><label>Do<input name="to" placeholder="SP1ABC"></label><label>Temat (do 30 znaków)<input name="subject" maxlength="30"></label><label>Treść<textarea name="text" rows="6"></textarea></label><button type="submit">Wyślij wiadomość</button></form>
+      </article>
+    </section>
+    <section id="health" aria-label="Stan serwera" hidden>
+      <article>
+        <h3>Stan serwera</h3>
+        <p class="head"><button type="button">Odśwież</button><button type="button">Uruchom ponownie DXSpidera</button><button type="button">Sprawdź i zaktualizuj DXSpidera</button></p>
+        <section id="healthAsk"></section>
+        <p id="healthResult" role="status"></p>
+        <p id="healthInfo" role="status"></p>
+        <div id="healthTable"></div>
+        <div id="healthErrors"></div>
+      </article>
+    </section>
+    <section id="card" aria-label="Karta znaku" hidden>
+      <article>
+        <h3>Karta znaku</h3>
+        <form class="with" autocomplete="off"><input name="call" aria-label="Znak" placeholder="SP1ABC albo SR0XXX-2"><button type="submit">Pokaż</button></form>
+        <p id="cardInfo" role="status"></p>
+        <div id="cardBody"></div>
+      </article>
+    </section>
+    <section id="files" aria-label="Pliki DXSpidera" hidden>
+      <article>
+        <h3>Edytor</h3>
+        <section id="filesAsk"></section>
+        <p id="filesInfo" role="status"></p>
+        <form autocomplete="off"><label>Plik<select name="file"><option value="crontab">Zadania w czasie (local_cmd/crontab)</option><option value="startup">Skrypt startowy (scripts/startup)</option></select></label><p class="hint" id="fileHint"></p><div id="fileNotes"></div><label>Treść<textarea name="text" rows="18" spellcheck="false" wrap="off"></textarea></label><button type="submit">Zapisz na serwerze</button></form>
+      </article>
+      <article>
+        <h3>Odłożone pliki</h3>
+        <p class="hint">Program nie kasuje plików przy zmianach, tylko odkłada je pod inną nazwą. Mogą być w nich hasła.</p>
+        <p class="head"><button type="button" id="parkedAll" disabled>Zaznacz wszystkie</button><button type="button" id="parkedDrop" disabled>Usuń zaznaczone</button></p>
+        <div id="parked"></div>
+      </article>
+    </section>
+    <section id="stats" aria-label="Statystyki" hidden>
+      <p class="head"><button type="button">Odśwież</button><span id="statsInfo" role="status"></span></p>
+      <div id="statsBody"></div>
+    </section>
+    <section id="command" aria-label="Własna komenda" hidden>
+      <article>
+        <h3>Własna komenda DXSpidera</h3>
+        <p class="hint">Np. show/node, show/dx 20 albo help show/dx. Komendy show pokazują wynik od razu. Przy każdej innej program najpierw zapyta i zaloguje się Twoim znakiem sysopa. Strzałka w górę przywołuje poprzednią.</p>
+        <form class="with" autocomplete="off"><input name="command" aria-label="Komenda" maxlength="240" spellcheck="false" placeholder="show/node"><button type="submit">Wyślij</button></form>
+        <section id="commandAsk"></section>
+        <p id="commandInfo" role="status"></p>
+      </article>
+      <div id="commandLog" aria-live="polite"></div>
+    </section>
+    <section id="backups" aria-label="Kopie ustawień" hidden>
+      <article>
+        <h3>Kopie ustawień na serwerze</h3>
+        <p class="hint"><span id="backupsWhere"></span> Trzymaj najnowszą także na komputerze, na wypadek awarii dysku serwera. Są w nich hasła, więc nie wysyłaj ich nikomu.</p>
+        <p class="head"><button type="button">Zrób kopię teraz</button><button type="button" disabled>Usuń starsze</button><button type="button" disabled>Usuń zaznaczone</button></p>
+        <label class="check"><input type="checkbox" id="autoBackup">Raz na 7 dni zrób kopię i pobierz ją na ten komputer</label>
+        <p class="hint" id="autoInfo"></p>
+        <p id="backupsInfo" role="status"></p>
+        <section id="backupsAsk"></section>
+        <section id="backupsFiles"></section>
+        <div id="backupsTable"></div>
+      </article>
+    </section>
+    <section id="users" aria-label="Użytkownicy" hidden>
+      <article>
+        <h3>Użytkownicy</h3>
+        <form class="with" autocomplete="off"><input name="q" aria-label="Szukaj" placeholder="Znak, imię albo QTH"><select name="show" aria-label="Pokaż"></select><button type="submit">Odśwież</button></form>
+        <p class="hint" id="usersInfo" role="status"></p>
+        <div id="usersTable"></div>
+      </article>
+    </section>
+  </div>
+</main>
+<footer id="foot" class="hint"></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

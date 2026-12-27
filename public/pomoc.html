@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DXSpider Desk: pomoc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="help">
+<article>
+<h1>DXSpider Desk: pomoc</h1>
+<p>Program pomaga prowadzić DX cluster na DXSpiderze: dodaje użytkowników i nody, pokazuje mapę połączeń, szuka przyczyn problemów i robi kopie ustawień. Działa na Twoim komputerze, a z serwerem łączy się przez SSH.</p>
+<h2>Pierwsze połączenie</h2>
+<ol>
+<li>Otwórz zakładkę <b>Mapa</b> i wpisz adres serwera, port SSH, login i hasło. Port to zwykle 22, ale jeśli Twój serwer ma inny, wpisz go w polu obok albo po dwukropku w adresie, np. dx.example.org:2222.</li>
+<li>Zamiast hasła możesz wybrać logowanie kluczem SSH i wskazać plik klucza prywatnego.</li>
+<li>Jeśli DXSpider nie leży w /spider, popraw katalog w <b>Mój node</b>.</li>
+<li>Program pokaże odcisk klucza serwera. Potwierdź go tylko, jeśli to Twój serwer.</li>
+<li>Po połączeniu program sam sprawdzi serwer i wypisze, co na nim zadziała.</li>
+</ol>
+<p>Zaloguj się na konto, do którego należą pliki DXSpidera, zwykle <b>sysop</b>. Na innym koncie część funkcji odmówi zapisu.</p>
+<h2>Konsola musi być zamknięta</h2>
+<p>Zmiany program wprowadza Twoim znakiem sysopa. Jeśli jesteś w tym czasie w console.pl, program odmówi i nie rozłączy Cię. Wyjdź z konsoli komendą bye. Podgląd działa osobnym znakiem z końcówką -9, więc nie przeszkadza.</p>
+<h2>Dodawanie i zmiany</h2>
+<ul>
+<li><b>Nowy użytkownik</b> i <b>Nowy node</b>: wypełnij pola. Komendy pojawią się obok. Możesz je skopiować albo kliknąć <b>Wykonaj</b>.</li>
+<li><b>Zmień lub usuń</b>: hasło, blokada, uprawnienia, adres partnera, usunięcie.</li>
+<li>Znak kliknięty na mapie od razu daje te same możliwości.</li>
+</ul>
+<p>Przed każdą zmianą w użytkownikach i nodach program robi kopię ustawień na serwerze.</p>
+<h2>Gdy node się nie łączy</h2>
+<p>Kliknij go na mapie i wybierz <b>Sprawdź połączenie</b>. Program przejrzy logi, sprawdzi, czy node odpowiada, i napisze, co najpewniej jest przyczyną. <b>Sprawdź wszystkich</b> zrobi to dla wszystkich partnerów.</p>
+<h2>Linki między nodami przez SSH</h2>
+<p>DXSpider od builda 978 może łączyć nody przez SSH zamiast Telnetu. To nowość oznaczona jako eksperymentalna, więc wypróbuj ją najpierw z jednym zaprzyjaźnionym partnerem. Potrzebują jej obie strony. Czy Twój serwer jest gotowy, pokaże zakładka <b>Stan serwera</b>.</p>
+<ul>
+<li><b>Włączenie u siebie</b> (potrzebne także, gdy to Ty łączysz się do kogoś): w pliku local/Listeners.pm dopisz wiersz <code>["0.0.0.0", 7322, "SSH"],</code> i nie usuwaj innych. Sprawdź plik poleceniem <code>perl -c</code>, zrestartuj DXSpidera i otwórz port 7322 w zaporze.</li>
+<li><b>Nowy node</b>: jako rodzaj połączenia wybierz SSH. <b>Istniejący link</b>: Zmień lub usuń, Node: Telnet albo SSH. Tak samo wrócisz do Telnetu.</li>
+<li><b>Pobierz klucze</b> pokaże odcisk serwera partnera. Porównaj go z tym, który poda jego operator, najlepiej przez telefon. Dzięki temu nikt się pod niego nie podszyje.</li>
+<li>Przy logowaniu kluczem partner musi dodać u siebie klucz Twojego noda. Gotowa komenda jest w wiadomości do niego.</li>
+</ul>
+<h2>Kopie</h2>
+<p>Zakładka <b>Kopie</b> pokazuje kopie na serwerze. Pobierz najnowszą na komputer albo zaznacz, żeby program robił to co 7 dni. Automat działa tylko wtedy, gdy program jest włączony i połączony. W kopiach są hasła, więc nie wysyłaj ich nikomu.</p>
+<h2>Odłożone pliki</h2>
+<p>Przy zmianach program zostawia poprzednią wersję pliku z końcówką .bak, a przy usuwaniu odkłada plik z dopiskiem .usuniety i datą. Wszystkie są na dole zakładki <b>Pliki</b>. Zaznacz niepotrzebne i kliknij <b>Usuń zaznaczone</b>. DXSpider ich nie używa, więc możesz skasować je wszystkie. Nie będzie ich tylko z czego przywrócić.</p>
+<h2>Szukanie w internecie</h2>
+<p>Odnośnik <b>Szukaj w internecie</b> jest pod wynikiem sprawdzania połączenia i przy błędach w zakładce Stan serwera. Otwiera wyszukiwarkę Google w Twojej przeglądarce. Przy połączeniu szuka znaku noda, a przy błędzie jego treści, z której program usuwa hasła, adresy i znaki. Bez kliknięcia nic nie jest wysyłane.</p>
+<h2>Gdzie co leży</h2>
+<ul>
+<li>Hasła do serwera program nie zapisuje nigdzie. Wpisujesz je przy każdym połączeniu.</li>
+<li>Lista serwerów jest na tym komputerze, bez haseł.</li>
+<li>Dziennik zmian (dziennik.log, hasła są w nim zamazane) i odciski serwerów (known-hosts.json) są w katalogu danych. Program z instalatora ma go w %APPDATA%\DXSpider Desk, a uruchamiany przez start.cmd w podkatalogu data. Możesz wkleić tę ścieżkę w pasek adresu Eksploratora plików.</li>
+<li>Pobrane kopie: katalog „DXSpider Desk kopie” w Twoim katalogu domowym albo „Cluster Agent kopie”, jeśli coś pobrano przed zmianą nazwy programu.</li>
+</ul>
+<h2>Częste kłopoty</h2>
+<ul>
+<li><b>„Odczekaj…” albo rozłączenie od razu.</b> DXSpider blokuje zbyt częste logowanie. Odczekaj 2 minuty i spróbuj raz.</li>
+<li><b>„UWAGA: serwer ma inny klucz”.</b> Jeśli serwer nie był instalowany na nowo, nie łącz się i sprawdź to z jego administratorem.</li>
+<li><b>Nie można wejść na port DXSpidera.</b> DXSpider nie działa albo serwer SSH zabrania przekierowań (AllowTcpForwarding).</li>
+</ul>
+</article>
+</main>
+</body>
+</html>

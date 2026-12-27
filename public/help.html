@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DXSpider Desk: help</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="help">
+<article>
+<h1>DXSpider Desk: help</h1>
+<p>This program helps you run a DX cluster on DXSpider: it adds users and nodes, shows a connection map, looks for causes of problems and backs up the settings. It runs on your computer and connects to the server over SSH.</p>
+<h2>First connection</h2>
+<ol>
+<li>Open the <b>Map</b> tab and enter the server address, SSH port, login and password. The port is usually 22. If your server uses another one, type it in the field next to the address or after a colon, e.g. dx.example.org:2222.</li>
+<li>Instead of a password you can choose to log in with an SSH key and give the private key file.</li>
+<li>If DXSpider is not in /spider, correct the directory in <b>My node</b>.</li>
+<li>The program shows the server key fingerprint. Confirm it only if this is your server.</li>
+<li>After connecting, the program checks the server and lists what will work on it.</li>
+</ol>
+<p>Log in with the account that owns the DXSpider files, usually <b>sysop</b>. With another account some features will refuse to write.</p>
+<h2>The console must be closed</h2>
+<p>The program makes changes with your sysop callsign. If you are in console.pl at that time, it refuses and does not disconnect you. Leave the console with the bye command. Viewing uses a separate callsign with the suffix -9, so it does not get in the way.</p>
+<h2>Adding and changing</h2>
+<ul>
+<li><b>New user</b> and <b>New node</b>: fill in the fields. The commands appear next to them. You can copy them or click <b>Run</b>.</li>
+<li><b>Change or remove</b>: password, lockout, privileges, partner address, removal.</li>
+<li>Clicking a callsign on the map gives the same choices.</li>
+</ul>
+<p>Before every change to users and nodes the program backs up the settings on the server.</p>
+<h2>When a node does not connect</h2>
+<p>Click it on the map and choose <b>Check connection</b>. The program reads the logs, checks whether the node answers and names the most likely cause. <b>Check all</b> does this for all partners.</p>
+<h2>Node links over SSH</h2>
+<p>From build 978 DXSpider can link nodes over SSH instead of Telnet. This is new and marked as experimental, so try it first with one friendly partner. Both sides need it. The <b>Server status</b> tab shows whether your server is ready.</p>
+<ul>
+<li><b>Enabling it on your side</b> (also needed when you connect to someone): in the file local/Listeners.pm add the line <code>["0.0.0.0", 7322, "SSH"],</code> and do not remove the others. Check the file with <code>perl -c</code>, restart DXSpider and open port 7322 in the firewall.</li>
+<li><b>New node</b>: choose SSH as the connection type. <b>Existing link</b>: Change or remove, Node: Telnet or SSH. You return to Telnet the same way.</li>
+<li><b>Get the keys</b> shows the fingerprint of the partner's server. Compare it with the one given by its operator, best by phone. This way nobody can impersonate them.</li>
+<li>When you log in with a key, the partner must add the key of your node on their side. The ready command is in the message to them.</li>
+</ul>
+<h2>Backups</h2>
+<p>The <b>Backups</b> tab shows the backups on the server. Download the newest one to your computer, or tick the box to have this done every 7 days. This works only while the program is running and connected. Backups contain passwords, so do not send them to anyone.</p>
+<h2>Set-aside files</h2>
+<p>When changing a file the program leaves the previous version with the ending .bak, and when removing it sets the file aside with .usuniety and the date in the name. They are all at the bottom of the <b>Files</b> tab. Select the ones you do not need and click <b>Delete selected</b>. DXSpider does not use them, so you can delete them all. You just cannot restore from them later.</p>
+<h2>Searching the web</h2>
+<p>The link <b>Search the web</b> is below the result of a connection check and next to errors in the Server status tab. It opens Google in your browser. For a connection it searches for the node call sign, and for an error its text, from which the program removes passwords, addresses and call signs. Nothing is sent without a click.</p>
+<h2>Where things are kept</h2>
+<ul>
+<li>The server password is not saved anywhere. You type it at every connection.</li>
+<li>The list of servers is on this computer, without passwords.</li>
+<li>The change log (dziennik.log, written in Polish, with passwords hidden) and the server fingerprints (known-hosts.json) are in the data folder. The installed program keeps it in %APPDATA%\DXSpider Desk, and one started with start.cmd in the data subfolder. You can paste this path into the File Explorer address bar.</li>
+<li>Downloaded backups: the folder “DXSpider Desk kopie” in your home folder, or “Cluster Agent kopie” if you downloaded any before the program was renamed.</li>
+</ul>
+<h2>Common problems</h2>
+<ul>
+<li><b>“Wait…” or an immediate disconnect.</b> DXSpider blocks logins that are too frequent. Wait 2 minutes and try once.</li>
+<li><b>“WARNING: the server has a different key”.</b> If the server was not reinstalled, do not connect and check with its administrator.</li>
+<li><b>The DXSpider port cannot be reached.</b> DXSpider is not running, or the SSH server does not allow forwarding (AllowTcpForwarding).</li>
+</ul>
+</article>
+</main>
+</body>
+</html>
