@@ -114,7 +114,7 @@ After that, **Help** in the top bar of the program guides you. The language butt
 
 ### For developers
 
-You do not need this part to use the program. Building requires Node.js 24 and one `npm install`. `start.cmd` opens the program in a browser; the installed version has its own window. Tests: `npm test` (some need `sh`, for example from Git for Windows). Build the installer with `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`; the finished file is in the `wynik` folder. Raise the version in `package.json` first. Comments in the code are in English. Program texts are written in Polish in the code, with the English versions in `public/en.js`; test names are in Polish.
+You do not need this part to use the program. Building requires Node.js 24 and one `npm install`. `start.cmd` opens the program in a browser; the installed version has its own window. Tests: `npm test` (some need `sh`, for example from Git for Windows). Build the installer with `powershell -ExecutionPolicy Bypass -File windows\zbuduj.ps1`; the finished file is in the `wynik` folder. Raise the version in `package.json` first. Comments in the code are in English. Program texts are written in Polish in the code, with the English versions in `public/en.js`.
 
 ## Licencja / License
 

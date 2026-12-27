@@ -5,12 +5,12 @@ import { firstDay, parseStats, statsCommand } from '../lib/stats.js';
 import { nice } from '../public/stats.js';
 
 const dir = spawnSync('sh', ['-c', 'mktemp -d && awk "BEGIN{}"'], { encoding: 'utf8' });
-const skip = dir.status === 0 ? false : 'brak sh albo awk';
+const skip = dir.status === 0 ? false : 'no sh or awk';
 const root = (dir.stdout ?? '').trim();
 const sh = (x) => { const r = spawnSync('sh', ['-s'], { input: `${x}\n`, encoding: 'utf8' }); return r.stdout; };
 test.after(() => { if (!skip) spawnSync('sh', ['-c', 'rm -rf "${1:?}"', 'x', root]); });
 
-test('liczy spoty, różnych użytkowników i rozłączenia, także na przełomie roku', { skip }, () => {
+test('counts spots, distinct users and disconnects, also across the turn of the year', { skip }, () => {
   const now = Date.UTC(2026, 0, 2, 12);
   const t = (d, h = 1) => Date.UTC(2026, 0, d, h) / 1000;
   const spot = (node) => `14025^SP0ABC^1^x^SP0XYZ^1^1^${node}^1^1^1^1^1^1^`;
@@ -25,11 +25,11 @@ printf '%s\\n' '${t(2)}^DXCommand^SP0ABC connected from 10.0.0.1 cols 80' '${t(2
   assert.deepEqual(r.nodes, [{ call: 'SR0AAA-2', count: 2 }, { call: 'SR0BBB-1', count: 2 }].sort((a, b) => r.nodes.findIndex((n) => n.call === a.call) - r.nodes.findIndex((n) => n.call === b.call)));
   assert.deepEqual(r.partners, [{ call: 'SR0BBB-1', count: 2 }]);
 });
-test('brak plików to brak danych, a nie zera; urwany odczyt to błąd', { skip }, () => {
+test('missing files mean no data, not zeros; a truncated output is an error', { skip }, () => {
   sh(`mkdir -p ${root}/pusty/local_data`);
   const now = Date.now();
   const r = parseStats(sh(statsCommand(`${root}/pusty`, 0)), { now });
   assert.deepEqual([r.days[29].spots, r.days[29].users, r.nodes], [null, null, []]);
   assert.equal(parseStats('S 2026/001 5', { now }), null);
 });
-test('oś: okrągłe liczby', () => assert.deepEqual([0, 3, 9, 10, 11, 130, 7001].map(nice), [2, 4, 10, 10, 20, 200, 8000]));
+test('axis: round numbers', () => assert.deepEqual([0, 3, 9, 10, 11, 130, 7001].map(nice), [2, 4, 10, 10, 20, 200, 8000]));

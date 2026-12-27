@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import ssh2 from 'ssh2';
 import { hostKey, parseKey, parseState } from '../lib/nodekeys.js';
 
-test('klucz serwera partnera: poznany bez logowania, cisza to brak klucza', async (t) => {
+test('partner server key: learned without logging in, silence means no key', async (t) => {
   const pair = ssh2.utils.generateKeyPairSync('ed25519');
   let logins = 0;
   const server = new ssh2.Server({ hostKeys: [pair.private] }, (c) => { c.on('error', () => {}); c.on('authentication', (a) => { logins++; a.reject(); }); });
@@ -18,7 +18,7 @@ test('klucz serwera partnera: poznany bez logowania, cisza to brak klucza', asyn
   assert.equal(logins, 0);
   assert.equal(await hostKey(net.connect(other.address().port, '127.0.0.1')), null);
 });
-test('stan SSH na nodzie', () => {
+test('SSH status on the node', () => {
   const say = (rows) => parseState((k) => rows.filter((r) => r[0] === k).map((r) => r[1]));
   const ok = ['SSH', 'libssh 0.10.6/openssl; Perl v5.36.0'];
   assert.equal(say([]).state, 'old');

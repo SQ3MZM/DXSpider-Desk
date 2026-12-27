@@ -10,7 +10,7 @@ globalThis.document = { createElement: node };
 globalThis.Notification = class { static permission = 'granted'; static requestPermission = async () => 'granted'; constructor(title) { shown.push(title); } };
 const { startAlerts } = await import('../public/alerts.js');
 
-test('jedno powiadomienie po zwłoce, potem o powrocie; krótkie zerwanie i rozłączenie na życzenie cicho', () => {
+test('one notification after a delay, then one on return; a short drop and a requested disconnect stay silent', () => {
   const parts = { button: node(), '#alertsInfo': node(), '#alertsList': node(), '#alertsWaiting': node() };
   const tick = startAlerts({ box: { querySelector: (s) => parts[s] }, open() {}, delay: 1000 });
   const now = Date.now();
@@ -32,7 +32,7 @@ test('jedno powiadomienie po zwłoce, potem o powrocie; krótkie zerwanie i roz�
   assert.equal(shown.length, 4);
 });
 
-test('po restarcie najpierw czeka, potem mówi, kto nie wrócił', () => {
+test('after a restart it waits first, then says who has not come back', () => {
   const parts = { button: node(), '#alertsInfo': node(), '#alertsList': node(), '#alertsWaiting': node() };
   const tick = startAlerts({ box: { querySelector: (s) => parts[s] }, open() {}, comeback: 10000 });
   const from = shown.length;

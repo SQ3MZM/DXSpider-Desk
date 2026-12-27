@@ -28,7 +28,7 @@ const ROWS = ['  SR0XXX-3 DXSP 24-Dec-2026 2144Z           5s   0.00   2    300 
   '  SR0YYY-2 CCCL 01-Dec-2026 0102Z  23d 20h 42m   0.12   2    300   148                    10.0.0.7',
   '  SK0MMR-1 RBN  24-Dec-2026 2144Z       1h 5s               0     0                    '];
 
-test('parser wierszy links', () => {
+test('parser of links lines', () => {
   const l = parseLinks([...HEAD, ...ROWS, 'DX de SP0AAA: 14025.0 SR0XXX-3 DXSP']);
   assert.deepEqual(l.map((x) => [x.call, x.type, x.uptime, x.rtt, x.address]), [['SR0XXX-3', 'DXSpider', '5s', 0, 'local'], ['SR0YYY-2', 'CC Cluster', '23d 20h 42m', 0.12, '10.0.0.7'], ['SK0MMR-1', 'RBN', '1h 5s', null, '']]);
 });
@@ -88,7 +88,7 @@ async function world(t, { rows = ROWS, busy = '', throttled = '-', known = [], r
   return w;
 }
 
-test('nieznany serwer: najpierw odcisk, hasło nie wychodzi; potem mapa i tylko dozwolone komendy', async (t) => {
+test('unknown server: fingerprint first, no password sent; then the map and only allowed commands', async (t) => {
   const w = await world(t);
   const first = await session.connect(w.input);
   assert.match(first.fingerprint, /^SHA256:/);
@@ -112,7 +112,7 @@ test('nieznany serwer: najpierw odcisk, hasło nie wychodzi; potem mapa i tylko 
   await assert.rejects(session.connect({ ...w.input, password: 'zle' }), /login lub hasło/);
 });
 
-test('logowanie kluczem: zwykłym, zaszyfrowanym i jasne odmowy', async (t) => {
+test('key login: plain, encrypted and clear refusals', async (t) => {
   const w = await world(t);
   const good = ssh2.utils.generateKeyPairSync('ed25519');
   const locked = ssh2.utils.generateKeyPairSync('ed25519', { passphrase: 'sezam12', cipher: 'aes256-cbc' }); // made-up password, shipshape:allow-secret
@@ -128,7 +128,7 @@ test('logowanie kluczem: zwykłym, zaszyfrowanym i jasne odmowy', async (t) => {
   assert.deepEqual([s.state, w.byKey, w.passwords.length], ['on', true, 0]);
 });
 
-test('zmieniony klucz serwera przerywa przed wysłaniem hasła', async (t) => {
+test('a changed server key aborts before the password is sent', async (t) => {
   const w = await world(t);
   writeFileSync(process.env.KNOWN_HOSTS, JSON.stringify({ [`127.0.0.1:${w.input.port}`]: 'SHA256:inny' }));
   const now = await session.connect({ ...w.input, trust: 'SHA256:cokolwiek' }).catch((e) => e);
@@ -136,7 +136,7 @@ test('zmieniony klucz serwera przerywa przed wysłaniem hasła', async (t) => {
   assert.equal(w.passwords.length, 0);
 });
 
-test('zajęty znak: nie przejmuje cudzej sesji', async (t) => {
+test('callsign in use: does not take over the session of someone else', async (t) => {
   const w = await world(t, { busy: 'SP0AAA-9' });
   const { fingerprint } = await session.connect(w.input);
   await assert.rejects(session.connect({ ...w.input, trust: fingerprint }), /już zalogowany/);
@@ -144,7 +144,7 @@ test('zajęty znak: nie przejmuje cudzej sesji', async (t) => {
   assert.equal(session.status().state, 'off');
 });
 
-test('złe dane są odrzucane przed łączeniem', async () => {
+test('bad input is rejected before connecting', async () => {
   const ok = { host: 'a.b', username: 'x', password: 'y' };
   for (const bad of [{ host: 'http://a' }, { port: 0.5 }, { password: '' }, { root: '/spider;id' }, { viewer: 'SP0ABC|x' }]) await assert.rejects(session.connect({ ...ok, ...bad }), session.UserError);
 });
@@ -161,7 +161,7 @@ async function connected(t, options) {
 }
 const journal = () => { try { return readFileSync(process.env.ACTION_LOG, 'utf8'); } catch { return ''; } };
 
-test('wykonanie: nowy użytkownik, kolejność komend i dziennik bez hasła', async (t) => {
+test('run: new user, order of commands and an action log without the password', async (t) => {
   const w = await connected(t);
   const r = await session.execute({ kind: 'user', input: user });
   assert.equal(r.ok, true, JSON.stringify(r));
@@ -169,14 +169,14 @@ test('wykonanie: nowy użytkownik, kolejność komend i dziennik bez hasła', as
   assert.ok(!JSON.stringify(r).includes('abcd2345') && !journal().includes('abcd2345'));
   assert.match(journal(), /OK set\/password SP0ABC \*\*\*/);
 });
-test('wykonanie: istniejący znak wymaga potwierdzenia', async (t) => {
+test('run: an existing callsign needs confirmation', async (t) => {
   const w = await connected(t, { known: ['SP0ABC'] });
   const r = await session.execute({ kind: 'user', input: user });
   assert.match(r.confirm, /już jest w bazie.*nowe hasło/);
   assert.equal(w.sent().length, 0);
   assert.equal((await session.execute({ kind: 'user', input: user, confirmed: true })).ok, true);
 });
-test('wykonanie: nowy node z plikami i połączeniem', async (t) => {
+test('run: new node with files and connection', async (t) => {
   const w = await connected(t);
   const r = await session.execute({ kind: 'node', input: node });
   assert.deepEqual([r.ok, r.linked, r.skipped], [true, true, []], JSON.stringify(r));
@@ -185,27 +185,27 @@ test('wykonanie: nowy node z plikami i połączeniem', async (t) => {
   assert.match(w.scripts[0], /^set -e\n[^]*'password:' 'odnich99'/);
   assert.ok(!w.execs.join().includes('odnich99') && !JSON.stringify(r).includes('odnich99'));
 });
-test('wykonanie: staje na pierwszym błędzie', async (t) => {
+test('run: stops at the first error', async (t) => {
   const w = await connected(t, { refuse: 'create/user' });
   const r = await session.execute({ kind: 'user', input: user });
   assert.deepEqual([r.ok, r.results.length, r.results[0].answer, r.skipped.length], [false, 1, 'Not Allowed', 3]);
   assert.equal(w.sent().at(-1), 'create/user SP0ABC');
   assert.ok(!JSON.stringify(r).includes('abcd2345'));
 });
-test('wykonanie: błąd zapisu pliku zatrzymuje przed connect', async (t) => {
+test('run: a file write error stops it before connect', async (t) => {
   const w = await connected(t, { shellCode: 2 });
   const r = await session.execute({ kind: 'node', input: node });
   assert.equal(r.ok, false);
   assert.match(r.results.at(-1).answer, /Permission denied/);
   assert.ok(!w.sent().some((x) => x.startsWith('connect')));
 });
-test('wykonanie: otwarta konsola sysopa zostaje, nic się nie zmienia', async (t) => {
+test('run: an open sysop console stays open and nothing changes', async (t) => {
   const w = await connected(t, { busy: 'SP0AAA' });
   await assert.rejects(session.execute({ kind: 'user', input: user }), /Zamknij konsolę/);
   assert.equal(w.sent().length, 0);
 });
 const edit = (action, more = {}) => ({ kind: 'change', input: { ...mine, call: 'SP0ABC', action, ...more } });
-test('wykonanie: zmiana zawsze pyta, potem kopia, potem komendy', async (t) => {
+test('run: a change always asks, then backup, then commands', async (t) => {
   const w = await connected(t, { known: ['SP0ABC'] });
   const job = edit('password', { password: 'nowe5678' }); // made-up password, shipshape:allow-secret
   assert.match((await session.execute(job)).confirm, /stare przestanie działać/);
@@ -215,14 +215,14 @@ test('wykonanie: zmiana zawsze pyta, potem kopia, potem komendy', async (t) => {
   assert.match(r.backup, /k\.tar\.gz/);
   assert.ok(!JSON.stringify(r).includes('nowe5678') && !journal().includes('nowe5678'));
 });
-test('wykonanie: usunięcie noda najpierw crontab, potem baza', async (t) => {
+test('run: node removal starts with the crontab, then the database', async (t) => {
   const w = await connected(t, { known: ['SR0XXX-3'] });
   const r = await session.execute({ ...edit('removeNode', { call: 'SR0XXX-3' }), confirmed: true });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.deepEqual(w.sent(), ['set/page 0', 'disconnect SR0XXX-3', 'delete/user SR0XXX-3']);
   assert.match(w.scripts[0], /start_connect[^]*usuniety-/);
 });
-test('wykonanie: resztki po nodzie, którego nie ma już w bazie, da się sprzątnąć', async (t) => {
+test('run: leftovers of a node no longer in the database can be cleaned up', async (t) => {
   const w = await connected(t);
   assert.ok(session.status().partners.includes('SR0ZZZ-4'));
   assert.match((await session.execute(edit('removeNode', { call: 'SR0ZZZ-4' }))).confirm, /zostały po nim pliki/);
@@ -233,14 +233,14 @@ test('wykonanie: resztki po nodzie, którego nie ma już w bazie, da się sprzą
   assert.ok(!session.status().partners.includes('SR0ZZZ-4'));
   await assert.rejects(session.execute({ ...edit('removeNode', { call: 'SR0ZZZ-4' }), confirmed: true }), /nie ma w bazie/);
 });
-test('wykonanie: nieudana kopia zatrzymuje zmianę i wymaga osobnej zgody', async (t) => {
+test('run: a failed backup stops the change and needs separate consent', async (t) => {
   const w = await connected(t, { known: ['SP0ABC'], backupCode: 1 });
   const r = await session.execute({ ...edit('removeUser'), confirmed: true });
   assert.match(r.confirm, /Za mało miejsca.*Nic nie zostało zmienione/);
   assert.equal(w.sent().length, 0);
   assert.equal((await session.execute({ ...edit('removeUser'), confirmed: true, withoutBackup: true })).ok, true);
 });
-test('wykonanie: własne znaki, partner i nieznany znak są chronione', async (t) => {
+test('run: own callsigns, the partner and an unknown callsign are protected', async (t) => {
   const w = await connected(t, { known: ['SR0XXX-3', 'SR0AAA', 'SP0AAA'] });
   const no = (x, re) => assert.rejects(session.execute({ ...x, confirmed: true }), re);
   await no(edit('removeUser', { call: 'SP0AAA' }), /własny znak/);
@@ -251,7 +251,7 @@ test('wykonanie: własne znaki, partner i nieznany znak są chronione', async (t
   assert.deepEqual([w.backups, w.sent().length, w.scripts.length], [0, 0, 0]);
 });
 
-test('wykonanie restartu: pyta, wraca, a niepołączonych partnerów zapisuje osobno', async (t) => {
+test('run restart: asks, comes back, and records partners that did not reconnect separately', async (t) => {
   const w = await connected(t);
   assert.match((await session.restart({})).confirm, /rozłączy to wszystkich: nody \(3\)/);
   const going = session.restart({ confirmed: true });
@@ -265,7 +265,7 @@ test('wykonanie restartu: pyta, wraca, a niepołączonych partnerów zapisuje os
   await new Promise((r) => setTimeout(r, 1500));
   assert.deepEqual(session.status().returning, []);
 });
-test('wykonanie własnej komendy: czytająca od razu, zmieniająca po zgodzie i bez hasła w dzienniku', async (t) => {
+test('run custom command: read-only at once, changing after consent and with no password in the action log', async (t) => {
   const w = await connected(t);
   const read = await session.command({ command: 'show/dx 10' });
   assert.deepEqual([read.command, read.sysop, read.lines.length], ['show/dx 10', false, 1]);
@@ -277,12 +277,12 @@ test('wykonanie własnej komendy: czytająca od razu, zmieniająca po zgodzie i 
   assert.ok(w.sent().includes('set/password SP0ABC tajne123')); // made-up password, shipshape:allow-secret
   assert.ok(!readFileSync(process.env.ACTION_LOG, 'utf8').includes('tajne123'));
 });
-test('wykonanie: blokada częstych logowań daje jasny komunikat i przerwę', async (t) => {
+test('run: the block on frequent logins gives a clear message and a pause', async (t) => {
   await connected(t, { throttled: 'SP0AAA' });
   await assert.rejects(session.execute({ kind: 'user', input: user }), /zbyt częstym logowaniu/);
   await assert.rejects(session.execute({ kind: 'user', input: user }), /Odczekaj 1[0-2]\d s/);
 });
-test('wykonanie: odmowa przy złym nodzie, połączonym partnerze, własnym znaku i podsuniętych komendach', async (t) => {
+test('run: refusal for a wrong node, a connected partner, own callsign and planted commands', async (t) => {
   const w = await connected(t);
   const no = (kind, input, re) => assert.rejects(session.execute({ kind, input }), re);
   await no('user', { ...user, myNode: 'SR0BBB-2' }, /połączony z SR0AAA-2/);
@@ -295,11 +295,11 @@ test('wykonanie: odmowa przy złym nodzie, połączonym partnerze, własnym znak
   session.disconnect();
   await no('user', user, /Najpierw połącz/);
 });
-test('lista komend: nic spoza formularzy', () => {
+test('command list: nothing from outside the forms', () => {
   for (const c of ['shutdown', 'set/privilege 9 SP0ABC', 'delete/user SP0ABC', 'spoof SP0ABC shutdown', 'create/user SP0ABC SP0XYZ', 'connect SR0XXX-3', 'links']) assert.equal(expected(c, 'SP0ABC'), undefined, c);
 });
 
-test('czy działa: na żywo, w sieci i w katalogu; nic nie wysyła do partnera', async (t) => {
+test('is it up: live, on the network and in the directory; sends nothing to the partner', async (t) => {
   const got = [];
   const greet = net.createServer((s) => { s.on('error', () => {}); s.on('data', (d) => got.push(d)); s.write('login: '); });
   const good = await listen(greet);
@@ -323,12 +323,12 @@ test('czy działa: na żywo, w sieci i w katalogu; nic nie wysyła do partnera',
   assert.equal(got.length, 0);
   assert.ok(w.execs.some((c) => c.startsWith('grep -hiE') && c.endsWith('/spider/connect/sr0new-1')));
 });
-test('zmiana samego pliku nie loguje się do DXSpidera', async (t) => {
+test('changing only a file does not log in to DXSpider', async (t) => {
   const w = await connected(t, { known: ['SR0XXX-3'] });
   const r = await session.execute({ kind: 'change', confirmed: true, input: { ...mine, call: 'SR0XXX-3', action: 'address', host: 'nowy.example.org', port: '8000' } });
   assert.deepEqual([r.ok, w.sent().length, w.scripts.length, w.backups], [true, 0, 1, 1], JSON.stringify(r));
 });
-test('zerwany link jest zapamiętany z godziną i znika po powrocie', async (t) => {
+test('a dropped link is remembered with its time and disappears on return', async (t) => {
   const w = await connected(t);
   assert.deepEqual(session.status().lost, []);
   w.rows = ROWS.slice(1);
@@ -340,12 +340,12 @@ test('zerwany link jest zapamiętany z godziną i znika po powrocie', async (t) 
   await new Promise((r) => setTimeout(r, 1500));
   assert.deepEqual(session.status().lost, []);
 });
-test('świeżo dodany znak: pytanie wprost do noda', async (t) => {
+test('newly added callsign: asks the node directly', async (t) => {
   await connected(t, { known: ['SP0ABC'] });
   assert.equal((await session.lookup({ call: 'sp0abc' })).user.call, 'SP0ABC');
   assert.equal((await session.lookup({ call: 'SP0NIC' })).user, null);
 });
-test('pobranie kopii: zgodna suma zapisuje plik, niezgodna nie zostawia nic', async (t) => {
+test('backup download: a matching checksum saves the file, a mismatch leaves nothing', async (t) => {
   const w = await connected(t);
   const name = '20260101-120000-1.tar.gz';
   w.copies = [name];
@@ -360,7 +360,7 @@ test('pobranie kopii: zgodna suma zapisuje plik, niezgodna nie zostawia nic', as
   assert.equal((await session.backups()).items[0].here, true);
   await assert.rejects(session.fetchBackup({ name: '../x' }), /nazwa/);
 });
-test('automatyczna kopia: tylko po włączeniu i nie częściej niż co 7 dni', async (t) => {
+test('automatic backup: only when switched on and at most every 7 days', async (t) => {
   const w = await connected(t);
   const folder = join(process.env.BACKUP_DIR, 'SR0AAA-2');
   rmSync(folder, { recursive: true, force: true });
@@ -377,7 +377,7 @@ test('automatyczna kopia: tylko po włączeniu i nie częściej niż co 7 dni', 
   assert.equal(w.backups, 1);
   await session.autoBackup({ on: false });
 });
-test('usuwanie kopii w trakcie automatycznej: czeka na swoją kolej, zamiast przepaść', async (t) => {
+test('deleting backups during the automatic one: waits its turn instead of being lost', async (t) => {
   const w = await connected(t);
   const old = '20260101-120000-7.tar.gz';
   Object.assign(w, { copies: [old], slow: 700, file: randomBytes(1000), backupName: '20260202-120000-1.tar.gz' });
@@ -391,7 +391,7 @@ test('usuwanie kopii w trakcie automatycznej: czeka na swoją kolej, zamiast prz
   assert.equal(w.backups, 1);
   await session.autoBackup({ on: false });
 });
-test('odłożone pliki: kasowanie hurtem, po zgodzie i tylko odłożone', async (t) => {
+test('files set aside: bulk deletion, after consent and only files set aside', async (t) => {
   const w = await connected(t);
   const files = ['connect/sr0aaa-1.usuniety-20260101120000', 'local_cmd/crontab.bak'];
   await assert.rejects(session.dropParked({ files: [...files, 'local/DXVars.pm'], confirmed: true }), /Nieprawidłowy/);
@@ -401,7 +401,7 @@ test('odłożone pliki: kasowanie hurtem, po zgodzie i tylko odłożone', async 
   assert.match((await session.dropParked({ files, confirmed: true })).text, /2/);
   assert.ok(w.removed.includes(`rm -f -- '${files[0]}' '${files[1]}'`));
 });
-test('porządki w kopiach: 10 najnowszych nie do ruszenia, zgoda obowiązkowa', async (t) => {
+test('backup clean-up: the 10 newest are untouchable, consent is required', async (t) => {
   const w = await connected(t);
   w.copies = Array.from({ length: 12 }, (_, i) => `202601${String(28 - i).padStart(2, '0')}-120000-7.tar.gz`);
   const { items, keep } = await session.backups();
@@ -419,7 +419,7 @@ test('porządki w kopiach: 10 najnowszych nie do ruszenia, zgoda obowiązkowa', 
   assert.match(w.removed, new RegExp(`rm -- ${items[0].name}\\n`));
   await assert.rejects(session.restore({ name: old[0], file: '../x', confirmed: true }), /Nieprawidłowe/);
 });
-test('mapa: połączeni użytkownicy bez nodów i bez podglądu', async (t) => {
+test('map: connected users without nodes and without the viewer', async (t) => {
   await connected(t);
   assert.deepEqual(session.status().users, [{ call: 'SP0GST', since: '24-Dec-2026 2100Z' }]);
 });

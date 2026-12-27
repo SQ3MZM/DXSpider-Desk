@@ -5,7 +5,7 @@ import { profiles, splitHost } from '../public/profiles.js';
 const store = (m = {}) => ({ getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, m });
 const mine = { myNode: 'SR0AAA-2', myHost: 'dx.example.org', myPort: '7300', root: '/spider' };
 
-test('przenosi serwer ze starszej wersji programu', () => {
+test('carries over the server from an older version of the program', () => {
   const s = store({ server: JSON.stringify({ host: 'a.example.org', port: '2222', username: 'sysop', viewer: '' }), mine: JSON.stringify(mine) });
   const p = profiles(s);
   assert.deepEqual(p.all().map((x) => x.label), ['SR0AAA-2 (a.example.org:2222)']);
@@ -13,7 +13,7 @@ test('przenosi serwer ze starszej wersji programu', () => {
   assert.equal(profiles(s).all().length, 1);
   assert.deepEqual(profiles(store()).all(), []);
 });
-test('ten sam adres z innym portem albo katalogiem to osobne serwery; hasła nie ma w zapisie', () => {
+test('the same address with another port or directory is a separate server; no password is saved', () => {
   const s = store();
   const p = profiles(s);
   const server = { host: 'a.example.org', port: '22', username: 'sysop', password: 'tajne123' }; // made-up password, shipshape:allow-secret
@@ -31,7 +31,7 @@ test('ten sam adres z innym portem albo katalogiem to osobne serwery; hasła nie
   p.update(mine);
   assert.equal(p.all().length, 2);
 });
-test('port wpisany w adresie', () => {
+test('port typed into the address', () => {
   assert.deepEqual(splitHost('dx.example.org:2222', '22'), { host: 'dx.example.org', port: '2222' });
   assert.deepEqual(splitHost(' dx.example.org ', '2200'), { host: 'dx.example.org', port: '2200' });
   assert.deepEqual(splitHost('2001:db8::1', ''), { host: '2001:db8::1', port: '22' });

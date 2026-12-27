@@ -7,7 +7,7 @@ import { once } from 'node:events';
 const listen = async (handler) => { const s = createServer(handler).listen(0, '127.0.0.1'); await once(s, 'listening'); return s; };
 async function freePort() { const s = await listen(); const { port } = s.address(); s.close(); await once(s, 'close'); return port; }
 
-test('strona działa, a złe i obce zapytania dostają odmowę', async (t) => {
+test('the page works, while bad and foreign requests are refused', async (t) => {
   const port = await freePort();
   const p = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: port } });
   t.after(() => p.kill());
@@ -23,7 +23,7 @@ test('strona działa, a złe i obce zapytania dostają odmowę', async (t) => {
   assert.equal((await fetch(url)).status, 200);
 });
 
-test('zamknięcie okna kończy program, ale tylko ten z ikoną i nie po ponownym otwarciu strony', async (t) => {
+test('closing the window ends the program, but only the windowed one and not after the page is opened again', async (t) => {
   const start = async (WINDOW) => {
     const port = await freePort();
     const p = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: port, WINDOW } });

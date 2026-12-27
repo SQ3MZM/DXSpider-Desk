@@ -6,7 +6,7 @@ import { NAME, backupScript, compareScript, folderOf, listCommand, parseBackup, 
 import { reasons } from '../lib/execute.js';
 
 const probe = spawnSync('sh', ['-c', 'mktemp -d'], { encoding: 'utf8' });
-const skip = probe.status === 0 ? false : 'brak powłoki sh';
+const skip = probe.status === 0 ? false : 'no sh shell';
 function world(t) {
   const dir = spawnSync('sh', ['-c', 'mktemp -d'], { encoding: 'utf8' }).stdout.trim();
   const sh = (text) => { const r = spawnSync('sh', ['-s'], { input: `HOME='${dir}/dom'\nset -e\n${text}\n`, encoding: 'utf8' }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
@@ -16,7 +16,7 @@ function world(t) {
   return { sh, root, dir };
 }
 
-test('kopia, porównanie i przywrócenie jednego pliku', { skip }, (t) => {
+test('backup, comparison and restoring a single file', { skip }, (t) => {
   const { sh, root } = world(t);
   const made = parseBackup(sh(backupScript(root)));
   assert.ok(made.path, JSON.stringify(made));
@@ -31,7 +31,7 @@ test('kopia, porównanie i przywrócenie jednego pliku', { skip }, (t) => {
   assert.notEqual(sh(`ls ${root}/connect/sr0nic-1`).code, 0);
   assert.equal(sh(`ls -A "$HOME/${folderOf(root)}"`).out, name);
 });
-test('lista od najnowszej i usuwanie tylko wskazanych', { skip }, (t) => {
+test('list from the newest, and only the chosen ones are deleted', { skip }, (t) => {
   const { sh, root } = world(t);
   assert.deepEqual(parseList(sh(listCommand(root)).out).items, []);
   sh(`cd "$HOME/${folderOf(root)}"`+'; for i in 1 2 3; do echo x > 2026010$i-120000-7.tar.gz; touch -d "2026-01-0$i 12:00" 2026010$i-120000-7.tar.gz; done; echo moje > notatki.txt; echo moje > inne.tar.gz');
@@ -41,20 +41,20 @@ test('lista od najnowszej i usuwanie tylko wskazanych', { skip }, (t) => {
   assert.match(sh(removeScript(root, [items[2].name])).out, /USUNIETO/);
   assert.equal(sh(`ls "$HOME/${folderOf(root)}"`).out, '20260102-120000-7.tar.gz\n20260103-120000-7.tar.gz\ninne.tar.gz\nnotatki.txt');
 });
-test('tylko dozwolone pliki i nazwy', () => {
+test('only allowed files and names', () => {
   for (const f of ['../etc/passwd', 'connect/../x', 'connect/sr0aaa-1.bak', 'local/DXVars.pm', 'connect/a;id', 'local_cmd/crontab x']) assert.equal(restorable(f), false, f);
   for (const n of ['../x.tar.gz', '20260101-120000-7.tar.gz;id', '-rf']) assert.equal(NAME.test(n), false, n);
   assert.equal(parseList('Permission denied'), null);
   assert.equal(parseCompare('TAKI connect/sr0aaa-1'), null);
 });
-test('opis kopii z dziennika', () => {
+test('backup description from the action log', () => {
   const m = reasons(`2026-12-25T18:02:05.911Z KOPIA /home/x/cluster-agent-kopie/a.tar.gz
 2026-12-25T18:13:18.760Z START change lock SP0ABC-15 na SR0AAA-3, kopia: /home/x/cluster-agent-kopie/b.tar.gz
 2026-12-25T18:13:18.760Z START user SP0ABC na SR0AAA-3, kopia: brak, za zgodą
 2026-12-25T18:04:16.756Z START user SP0ABC na SR0AAA-3, kopia: /home/x/cluster-agent-kopie/c.tar.gz`);
   assert.deepEqual([...m], [['a.tar.gz', 'nic, zrobiona na życzenie'], ['b.tar.gz', 'Zablokuj: SP0ABC-15'], ['c.tar.gz', 'dodanie użytkownika: SP0ABC']]);
 });
-test('każdy node na serwerze ma własny katalog kopii', () => {
+test('every node on the server has its own backup directory', () => {
   assert.equal(folderOf('/spider'), 'cluster-agent-kopie');
   assert.equal(folderOf('/home/sysop/spider2'), 'cluster-agent-kopie-home-sysop-spider2');
 });

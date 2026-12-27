@@ -15,7 +15,7 @@ globalThis.fetch = async (path, o) => {
 };
 const { startBackups } = await import('../public/backups.js');
 
-test('zaznaczone kopie: pytanie, ostrzeżenie o najnowszej, usunięcie po zgodzie', async () => {
+test('ticked backups: question, warning about the newest, deletion after consent', async () => {
   const head = [make('button'), make('button'), make('button')];
   const parts = Object.fromEntries(['#backupsInfo', '#backupsTable', '#backupsAsk', '#backupsFiles', '#autoBackup', '#autoInfo', '#backupsWhere'].map((k) => [k, make('div')]));
   const tick = () => new Promise((r) => setTimeout(r, 20));

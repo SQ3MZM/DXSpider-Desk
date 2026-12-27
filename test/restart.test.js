@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { checkScript, parseCheck, parseSupervise, revertScript, updateScript } from '../lib/restart.js';
 
-test('restart tylko wtedy, gdy coś podniesie DXSpidera', () => {
+test('restart only when something will bring DXSpider back up', () => {
   const t = (s) => parseSupervise(`${s}\n=====KONIEC`);
   assert.equal(parseSupervise('PID 5'), null);
   assert.deepEqual([t('PID 5\nUSLUGA dxspider.service always ').comesBack, t('PID 5\nUSLUGA dxspider.service always ').user], [true, false]);
@@ -14,12 +14,12 @@ test('restart tylko wtedy, gdy coś podniesie DXSpidera', () => {
 });
 
 const dir = spawnSync('sh', ['-c', 'mktemp -d && git --version && perl -v'], { encoding: 'utf8' });
-const skip = dir.status === 0 ? false : 'brak sh, git albo perl';
+const skip = dir.status === 0 ? false : 'no sh, git or perl';
 const top = (dir.stdout ?? '').split('\n')[0].trim();
 const sh = (x) => { const r = spawnSync('sh', ['-s'], { input: `set -e\n${x}\n`, encoding: 'utf8' }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
 test.after(() => { if (!skip) spawnSync('sh', ['-c', 'rm -rf "${1:?}"', 'x', top]); });
 
-test('aktualizacja: lista zmian, błąd składni cofnięty, ręczne zmiany zatrzymują', { skip }, () => {
+test('update: list of changes, syntax error rolled back, manual changes stop it', { skip }, () => {
   const root = `${top}/spider`;
   const push = (body, msg) => assert.equal(sh(`cd ${top}/praca; printf '%s\\n' '${body}' > perl/A.pm; git commit -qam '${msg}'; git push -q origin HEAD`).code, 0);
   const made = sh(`cd ${top}; git init -q praca; cd praca; git config user.email t@example.org; git config user.name t; git config core.autocrlf false; mkdir perl local; echo 'package A; 1;' > perl/A.pm; echo 1 > perl/cluster.pl; git add .; git commit -qm start; cd ..; git clone -q --bare praca zrodlo.git; git -C praca remote add origin ${top}/zrodlo.git; git -c core.autocrlf=false clone -q zrodlo.git spider; git -C spider config core.autocrlf false`);

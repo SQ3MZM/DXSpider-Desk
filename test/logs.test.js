@@ -49,15 +49,15 @@ const LOG = `1798150985^DXProt^SR0PWD-1 connected from 127.0.0.1
 // the server filters the event log by callsign, so we do the same
 const check = (call, link) => analyse(`${DEBUG}=====LOG\n${LOG.split('\n').filter((l) => l.includes(call)).join('\n')}\n=====FILES\n1\n`, call, link);
 
-test('rozpoznaje typowe przyczyny', () => {
+test('recognises typical causes', () => {
   const cases = { 'SR0BAD-1': /brak połączenia z 127\.0\.0\.1 49999/, 'SR0PWD-1': /nie zgadza się hasło/, 'SR0NOP-1': /nie wysłał hasła/, 'SR0TXT-1': /„ogin>”.*Podaj znak/, 'SR0INN-1': /nie został wpuszczony.*złe hasło/, 'SR0LCK-1': /lockout/, 'SR0NIC-1': /nie ma nic o SR0NIC-1/ };
   for (const [call, re] of Object.entries(cases)) assert.match(check(call).findings.join(' '), re, call);
 });
-test('powtórzone wpisy RING nie są nową próbą', () => {
+test('repeated RING entries are not a new attempt', () => {
   const r = check('SR0BAD-1');
   assert.doesNotMatch(JSON.stringify(r), /RING|Prób połączenia/);
 });
-test('nie pokazuje żadnego hasła ani cudzych wpisów', () => {
+test('shows no password and no entries of others', () => {
   for (const call of ['SR0BAD-1', 'SR0PWD-1', 'SR0NOP-1', 'SR0TXT-1', 'SR0INN-1', 'SR0LCK-1']) {
     const all = JSON.stringify(check(call));
     assert.doesNotMatch(all, /zlehaslo9|haslo8|podanehaslo5|cudzehaslo6|SP0INNY/, call);
@@ -65,17 +65,17 @@ test('nie pokazuje żadnego hasła ani cudzych wpisów', () => {
   assert.match(check('SR0PWD-1').entries.join('\n'), /sending: "\*\*\*"/);
   assert.match(check('SR0INN-1').entries.join('\n'), /connect 9: \*\*\*/);
 });
-test('połączony partner nie dostaje diagnozy awarii', () => {
+test('a connected partner gets no failure diagnosis', () => {
   assert.deepEqual(check('SR0PWD-1', { since: '24-Dec-2026 2144Z' }).findings, ['SR0PWD-1 jest teraz połączony (od 24-Dec-2026 2144Z).']);
 });
-test('brak dostępu do plików to nie „brak wpisów”', () => {
+test('no access to the files is not the same as "no entries"', () => {
   assert.equal(analyse('=====LOG\n=====FILES\n0\n', 'SR0BAD-1'), null);
   assert.equal(analyse('', 'SR0BAD-1'), null);
 });
-test('polecenie tylko czyta', () => {
+test('the command only reads', () => {
   assert.doesNotMatch(logCommand('/spider', 'SR0BAD-1').replaceAll('2>/dev/null', ''), />|\brm\b|\bmv\b|sudo/);
 });
-test('link przez SSH: przyczyna z logu, liczy się najnowsza próba', () => {
+test('link over SSH: cause from the log, the latest attempt counts', () => {
   const at = 1800000000;
   const say = (...rows) => analyse(`${rows.map((x, i) => `${at + i * 60}^${x}`).join('\n')}\n=====LOG\n=====FILES\n1\n`, 'SR0XXX-3');
   const go = '(*) DXSSH outgoing SR0XXX-3 to [dx.example.org]:7322';

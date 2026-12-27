@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { newChange } from '../public/generate.js';
 
 const has = spawnSync('sh', ['-c', 'mktemp -d'], { encoding: 'utf8' });
-const skip = has.status === 0 ? false : 'brak powłoki sh';
+const skip = has.status === 0 ? false : 'no sh shell';
 const sh = (text, ...args) => spawnSync('sh', ['-s', ...args], { input: text, encoding: 'utf8' });
 const CRON = `# przykład: start_connect('SR0INN-1')
 0,10 * * * * start_connect('SR0AAA-1') unless connected('SR0AAA-1')
@@ -35,13 +35,13 @@ function world(t, { cron = CRON, link = LINK } = {}) {
   };
 }
 
-test('nowy adres zmienia tylko jeden wiersz i zostawia kopię', { skip }, (t) => {
+test('a new address changes only one line and leaves a backup', { skip }, (t) => {
   const w = world(t);
   assert.equal(w.run('address', { host: '192.0.2.5', port: '8000' }).status, 0);
   assert.equal(w.read('connect/sr0aaa-1'), LINK.replace('stary.example.org 7300', '192.0.2.5 8000'));
   assert.equal(w.read('connect/sr0aaa-1.bak'), LINK);
 });
-test('hasło u partnera: zmiana, dopisanie i odmowa przy nietypowym skrypcie', { skip }, (t) => {
+test('password at the partner: change, addition and refusal for an unusual script', { skip }, (t) => {
   const pw = { theirPassword: 'nowe5678' }; // made-up password, shipshape:allow-secret
   // the password must not be passed as an argument of an external command, because it shows up in the process list
   const { text } = newChange({ myNode: 'SR0ME-1', root: '/spider', call: 'SR0AAA-1', action: 'theirPassword', ...pw }).blocks[0];
@@ -59,7 +59,7 @@ test('hasło u partnera: zmiana, dopisanie i odmowa przy nietypowym skrypcie', {
   assert.match(r.stdout, /Nietypowy/);
   assert.equal(w.read('connect/sr0aaa-1'), odd);
 });
-test('link: wyłączenie i włączenie dotyczą tylko tego znaku', { skip }, (t) => {
+test('link: switching off and on affects only this callsign', { skip }, (t) => {
   const w = world(t);
   assert.equal(w.run('linkOff').status, 0);
   assert.equal(w.read('local_cmd/crontab'), CRON.replace("0,10 * * * * start_connect('SR0AAA-1')", "# 0,10 * * * * start_connect('SR0AAA-1')"));
@@ -68,17 +68,17 @@ test('link: wyłączenie i włączenie dotyczą tylko tego znaku', { skip }, (t)
   assert.equal(w.read('local_cmd/crontab'), CRON);
   assert.match(w.run('linkOn').stdout, /już włączony/);
 });
-test('usunięcie noda: znika z crontaba, skrypt zostaje pod inną nazwą', { skip }, (t) => {
+test('node removal: gone from the crontab, the script stays under another name', { skip }, (t) => {
   const w = world(t);
   assert.equal(w.run('removeNode').status, 0);
   assert.equal(w.read('local_cmd/crontab'), CRON.split('\n').filter((l) => !l.includes("'SR0AAA-1'")).join('\n'));
   assert.match(w.ls(), /^sr0aaa-1\.usuniety-\d{14}$/m);
 });
-test('złe dane nie dają żadnych komend', () => {
+test('bad input produces no commands', () => {
   const ok = { myNode: 'SR0ME-1', root: '/spider', call: 'SR0AAA-1' };
   for (const bad of [{ action: 'x' }, { action: 'address', host: 'a;id', port: '1' }, { action: 'theirPassword', theirPassword: "a'b\"cdef" }, { action: 'lock', call: "SR0';id" }, { action: 'lock', call: 'SR0ME-1' }]) assert.equal(newChange({ ...ok, ...bad }).blocks.length, 0, JSON.stringify(bad));
 });
-test('usunięcie noda: filtry i stara kopia skryptu odłożone, ręczne pliki tylko wskazane', { skip }, (t) => {
+test('node removal: filters and the old script backup set aside, hand-written files only pointed out', { skip }, (t) => {
   const w = world(t);
   const at = w.root;
   sh(`cd ${at}; mkdir -p filter/spots filter/route scripts; echo x > connect/sr0aaa-1.bak
@@ -92,7 +92,7 @@ echo 'set/hops SR0AAA-1 5' > scripts/startup; echo 'set/hops SR0AAA-11 5' > scri
   // Second time: there is nothing left to set aside, but that is not an error.
   assert.equal(w.run('removeNode').status, 0);
 });
-test('link przez SSH: adres zmienia się tak samo, a do skryptu z kluczem nie trafia hasło', { skip }, (t) => {
+test('link over SSH: the address changes the same way, and no password goes into a script with a key', { skip }, (t) => {
   const pw = { theirPassword: 'nowe5678' }; // made-up password, shipshape:allow-secret
   const link = LINK.replace('telnet stary.example.org 7300', 'ssh stary.example.org 7322');
   const key = link.replace(/'password:'.*\n/, 'auth key\n');
@@ -108,7 +108,7 @@ test('link przez SSH: adres zmienia się tak samo, a do skryptu z kluczem nie tr
   assert.equal(w.read('connect/sr0aaa-1'), key.replace('stary.example.org 7322', 'nowy.example.org 7323'));
 });
 const KEY = `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${'a'.repeat(43)}`;
-test('Telnet na SSH i z powrotem: hasło zostaje, klucz partnera jest pilnowany', { skip }, (t) => {
+test('Telnet to SSH and back: the password stays, the partner key is guarded', { skip }, (t) => {
   const to = { host: 'Dx.example.org', port: '7322' };
   const w = world(t);
   const run = (more) => {
@@ -134,7 +134,7 @@ test('Telnet na SSH i z powrotem: hasło zostaje, klucz partnera jest pilnowany'
   assert.equal(w.read('local_data/ssh/known_hosts').split(KEY).length, 2);
   assert.match(run({ link: 'sshPassword' }).stdout, /nie ma hasła/);
 });
-test('klucze SSH: przyjmowane tylko całe i bez dodatków', () => {
+test('SSH keys: accepted only whole and without extras', () => {
   const make = (theirKey) => newChange({ myNode: 'SR0ME-1', root: '/spider', call: 'SP0ABC', action: 'sshKey', theirKey });
   assert.equal(make(`${KEY} jan@pc`).blocks[0].text, `set/sshkey SP0ABC ${KEY}`);
   for (const bad of ['', 'ssh-ed25519 krotki', `${KEY}';id`, `ssh-rsa ${KEY.split(' ')[1]}`, KEY.split(' ')[1]]) assert.ok(make(bad).errors.theirKey, bad);

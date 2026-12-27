@@ -15,7 +15,7 @@ globalThis.fetch = async (path, o) => {
 };
 const { startUsers } = await import('../public/users.js');
 
-test('szuka poza wybraną grupą, a nieznany znak sprawdza w nodzie', async () => {
+test('searches outside the selected group and checks an unknown callsign on the node', async () => {
   const q = { value: '' };
   const show = Object.assign(make(), { value: 'online' });
   const form = Object.assign(make(), { elements: { q, show } });

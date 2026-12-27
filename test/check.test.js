@@ -16,13 +16,13 @@ DOM 57000000
 =====KONIEC`;
 const states = (raw, more) => Object.fromEntries(parseCheck(raw, { sysop: 'SP0AAA', supervise: { comesBack: true }, ...more }).map((r) => [r.what, r.state]));
 
-test('dobry serwer: wszystko działa', () => assert.deepEqual([...new Set(Object.values(states(good)))], ['ok']));
-test('braki są nazwane', () => {
+test('good server: everything works', () => assert.deepEqual([...new Set(Object.values(states(good)))], ['ok']));
+test('what is missing is named', () => {
   const s = states(good.replace('1.57', '1.55').replace('connect tak', 'connect nie').replace('git tak', 'base64 nie').replace('BAZA tak', 'BAZA stara').replace('LOGI tak', 'LOGI nie').replace('DOM 57000000', 'DOM nie'), { sysop: undefined, supervise: { comesBack: false, why: 'x' } });
   assert.deepEqual(s, { 'Wersja DXSpidera': 'uwaga', 'Zapis plików': 'nie', 'Narzędzia na serwerze': 'nie', 'Baza użytkowników': 'uwaga', Logi: 'nie', 'Miejsce na kopie': 'nie', 'Znak sysopa': 'nie', 'Restart DXSpidera': 'uwaga' });
   assert.equal(parseCheck('LOGIN x', {}), null);
 });
-test('polecenie działa w prawdziwej powłoce', { skip: spawnSync('sh', ['-c', 'mktemp -d']).status !== 0 }, () => {
+test('the command works in a real shell', { skip: spawnSync('sh', ['-c', 'mktemp -d']).status !== 0 }, () => {
   const r = spawnSync('sh', ['-s'], { input: `d="$(mktemp -d)"; mkdir -p "$d/connect" "$d/local_data" "$d/perl"; echo "our \\$version = '1.57'; our \\$build = '46'; our \\$gitversion = '855513b[i]';" > "$d/perl/Version.pm"\ng() { git -C "$d" -c user.name=x -c user.email=x@example.org "$@" >/dev/null 2>&1; }; g init; g commit --allow-empty -m a; g tag -a 1.57 -m a; g commit --allow-empty -m b; g commit --allow-empty -m c\n(${checkCommand('$d')})\n(${healthCommand('$d')})\nrm -rf "\${d:?}"\n`, encoding: 'utf8' });
   assert.match(r.stdout, /WERSJA version 1\.57\nBUILD 2\nKATALOG/);
   assert.match(parseCheck(good, { sysop: 'SP0AAA', supervise: { comesBack: true } })[0].text, /^1\.57 build 940\.$/);

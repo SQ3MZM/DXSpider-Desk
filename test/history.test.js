@@ -12,7 +12,7 @@ const LINES = [
   `${T + 200000}^DXCommand^SR0OLD connected from 192.0.2.9 cols 80`,
 ];
 
-test('ostatnie dłuższe połączenie, nieudane próby, adresy i inne końcówki', () => {
+test('last longer connection, failed attempts, addresses and other suffixes', () => {
   const f = history(raw(LINES), 'SR0OLD-2', false).findings;
   assert.match(f[0], /dłuższe.*10\.03\.2025.*192\.0\.2\.7/);
   assert.match(f[1], /11\.03\.2025.*po 2 s/);
@@ -21,17 +21,17 @@ test('ostatnie dłuższe połączenie, nieudane próby, adresy i inne końcówki
   assert.match(f[4], /SR0OLD \(ostatnio 12\.03\.2025, z adresu 192\.0\.2\.9\)/);
   assert.match(f[5], /od 11\.2024 do 12\.2026, plików: 3/);
 });
-test('brak wpisu o końcu nie udaje długiego połączenia, a obecne jest nazwane obecnym', () => {
+test('a missing end entry does not pass for a long connection, and the current one is called current', () => {
   const one = raw(LINES.slice(2, 3));
   assert.match(history(one, 'SR0OLD-2', false).findings.join(' '), /na pewno trwało.*bez wpisu o zakończeniu/);
   assert.match(history(one, 'SR0OLD-2', true).findings[0], /Obecne połączenie/);
 });
-test('brak śladu to co innego niż brak dostępu lub urwany odczyt', () => {
+test('no trace is not the same as no access or a truncated output', () => {
   assert.match(history(raw([]), 'SR0NIC-1', false).findings[0], /Nie ma śladu/);
   assert.equal(history('=====HISTORIA\n=====KONIEC\n', 'SR0NIC-1', false), null);
   assert.equal(history(`${FILES}=====HISTORIA\n${LINES[0]}`, 'SR0OLD-2', false), null);
   assert.equal(history('', 'SR0NIC-1', false), null);
 });
-test('polecenie tylko czyta', () => {
+test('the command only reads', () => {
   assert.doesNotMatch(historyCommand('/spider', 'SR0OLD-2').replaceAll('2>/dev/null', ''), />|\brm\b|\bmv\b|sudo/);
 });
