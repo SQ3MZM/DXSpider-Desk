@@ -70,8 +70,9 @@ class PageWindow : Form
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = SystemColors.Window;
         StartPosition = FormStartPosition.CenterScreen;
+        // Skala z całego ekranu: CreateGraphics() okna utworzyłoby je za wcześnie, w złym rozmiarze i miejscu.
         float scale;
-        using (var g = CreateGraphics()) scale = g.DpiX / 96f;
+        using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
         var screen = Screen.FromPoint(Cursor.Position).WorkingArea;
         Size = new Size(Math.Min((int)(width * scale), screen.Width), Math.Min((int)(height * scale), screen.Height));
         MinimumSize = new Size(Math.Min((int)(700 * scale), screen.Width), Math.Min((int)(500 * scale), screen.Height));
@@ -208,8 +209,21 @@ class MainWindow : PageWindow
         e.Cancel = ending = true;
         Hide();
         foreach (var other in new System.Collections.ArrayList(Application.OpenForms)) if (other is HelpWindow) ((Form)other).Close();
-        try { await Post("/api/quit"); } catch (WebException) { Finish(); return; }
-        if (server == null || server.HasExited) Finish();
+        // Prośba jest powtarzana: strona, która wczyta się tuż po zamknięciu okna, odwołuje poprzednią.
+        while (ending && !Failed)
+        {
+            try { await Post("/api/quit"); }
+            catch (WebException x)
+            {
+                // Okno zamknięte, zanim serwer strony zaczął słuchać: nic jeszcze nie robi, więc można go przerwać.
+                if (x.Status == WebExceptionStatus.ConnectFailure && server != null)
+                    try { server.Kill(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+                Finish();
+                return;
+            }
+            if (server == null || server.HasExited) { Finish(); return; }
+            await Task.Delay(1000);
+        }
     }
 
     void Reopen()

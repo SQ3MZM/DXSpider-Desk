@@ -69,8 +69,9 @@ static class Setup
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
+            // Skala z całego ekranu: CreateGraphics() okna utworzyłoby je za wcześnie, w złym rozmiarze i miejscu.
             float scale;
-            using (var g = CreateGraphics()) scale = g.DpiX / 96f;
+            using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
             text.MaximumSize = new Size((int)(420 * scale), 0);
             text.MinimumSize = new Size((int)(420 * scale), 0);
             StartPosition = FormStartPosition.CenterScreen;
