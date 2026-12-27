@@ -1,4 +1,4 @@
-// Edytor crontaba i skryptu startowego oraz odłożone pliki. Ładuje się dopiero po otwarciu zakładki.
+// Editor of the crontab and startup script, and the files set aside. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { api, ask, el, message, size, table } from './api.js';
 import { review } from './crontab.js';
@@ -23,7 +23,7 @@ export function startFiles({ view }) {
   let opened = '';
   let working = false;
 
-  // Uwagi do tego, co jest teraz w polu. Przycisk zmienia tylko pole, zapisuje dopiero użytkownik.
+  // Remarks about what is in the field now. The button changes only the field; saving is up to the user.
   const notes = view.querySelector('#fileNotes');
   function remarks() {
     const r = opened === 'crontab' ? review(f.text.value) : { notes: [] };
@@ -54,7 +54,7 @@ export function startFiles({ view }) {
     every.disabled = !boxes.length;
     every.textContent = boxes.length && picked.size === boxes.length ? t('Odznacz wszystkie') : t('Zaznacz wszystkie');
   }
-  // Zmiana wyboru unieważnia pytanie, które mogło już być na ekranie.
+  // Changing the selection cancels a question that may already be on the screen.
   function pick(box, name, on) {
     box.checked = on;
     if (on) picked.add(name); else picked.delete(name);
@@ -91,7 +91,7 @@ export function startFiles({ view }) {
       const r = await api(path, { ...input, confirmed });
       if (r.confirm) { ask(question, r.confirm, () => send(path, input, true)); question.scrollIntoView({ block: 'center' }); }
       else {
-        // Po przywróceniu z .bak otwarty plik może być już inny; niezapisanych zmian nie ruszamy.
+        // After restoring from .bak the open file may be different; unsaved changes are left alone.
         if (path === '/api/file-save' || f.text.value === original) await open();
         await parked();
         info.textContent = r.text;

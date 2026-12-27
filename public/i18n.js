@@ -1,9 +1,9 @@
-// Język programu. Tekst w kodzie jest po polsku, t`…` zamienia go na angielski, gdy taki wybrano.
+// The program's language. Texts in the code are in Polish; t`…` turns them into English when that is selected.
 import { EN, SCRIPTS } from './en.js';
 
 let lang = 'pl';
-// W przeglądarce: zapamiętany wybór, a bez niego język przeglądarki. Na serwerze język przychodzi z zapytaniem.
-try { lang = localStorage.getItem('lang') || (/^pl/i.test(navigator.language) ? 'pl' : 'en'); } catch { /* serwer i testy: polski */ }
+// In the browser: the remembered choice, or else the browser's language. On the server the language comes with the request.
+try { lang = localStorage.getItem('lang') || (/^pl/i.test(navigator.language) ? 'pl' : 'en'); } catch { /* server and tests: Polish */ }
 
 export const language = () => lang;
 export const setLanguage = (l) => { lang = l === 'en' ? 'en' : 'pl'; };
@@ -18,7 +18,7 @@ export function t(text, ...values) {
 }
 export const said = (answer) => (lang === 'en' ? SCRIPTS.reduce((a, [pl, en]) => a.replaceAll(pl, () => en), answer) : answer);
 
-// Stałe napisy strony.
+// Fixed texts of the page.
 export function translatePage(root = document) {
   if (lang === 'pl') return;
   document.documentElement.lang = lang;

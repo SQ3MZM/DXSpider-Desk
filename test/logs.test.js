@@ -1,4 +1,4 @@
-// Wpisy skopiowane z prawdziwego DXSpidera 1.57; hasła zmyślone. shipshape:allow-secret
+// Entries copied from a real DXSpider 1.57; the passwords are made up. shipshape:allow-secret
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyse, logCommand } from '../lib/logs.js';
@@ -46,7 +46,7 @@ const LOG = `1798150985^DXProt^SR0PWD-1 connected from 127.0.0.1
 1798150987^DXProt^SR0PWD-1 Disconnected
 1798150988^DXProt^SR0NOP-1 Disconnected
 `;
-// serwer filtruje dziennik zdarzeń po znaku, więc robimy to samo
+// the server filters the event log by callsign, so we do the same
 const check = (call, link) => analyse(`${DEBUG}=====LOG\n${LOG.split('\n').filter((l) => l.includes(call)).join('\n')}\n=====FILES\n1\n`, call, link);
 
 test('rozpoznaje typowe przyczyny', () => {

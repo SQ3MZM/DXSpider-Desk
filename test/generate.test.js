@@ -10,7 +10,7 @@ const mine = { myNode: 'sr0aaa-2', myHost: 'dx.example.org', myPort: '7300', roo
 const out = { ...mine, call: 'sr0xxx-3', host: 'node.example.net', port: '7300', type: 'spider', direction: 'outgoing' };
 
 test('użytkownik: pełny zestaw komend', () => {
-  const { blocks } = newUser({ ...mine, call: 'sp0abc', name: 'Michał', qth: 'Łódź', locator: 'ko00aa', pwMode: 'set', password: 'Tajne123', register: 'on' }); // zmyślone hasło, shipshape:allow-secret
+  const { blocks } = newUser({ ...mine, call: 'sp0abc', name: 'Michał', qth: 'Łódź', locator: 'ko00aa', pwMode: 'set', password: 'Tajne123', register: 'on' }); // made-up password, shipshape:allow-secret
   assert.deepEqual(blocks[0].text.split('\n'), ['create/user SP0ABC', 'spoof SP0ABC set/name Michal', 'spoof SP0ABC set/qth Lodz',
     'spoof SP0ABC set/qra KO00AA', 'set/register SP0ABC', 'set/password SP0ABC Tajne123', 'show/station SP0ABC']);
   assert.match(blocks[1].text, /^Cześć Michał!/);
@@ -31,13 +31,13 @@ test('odrzuca złe dane i wstrzyknięcia', () => {
   assert.ok(newNode({ ...out, type: 'constructor' }).errors.type);
 });
 test('node przychodzący: hasło po naszej stronie, bez skryptu i crona', () => {
-  const { blocks } = newNode({ ...out, direction: 'incoming', host: '', pwMode: 'set', password: 'Tajne123' }); // zmyślone hasło, shipshape:allow-secret
+  const { blocks } = newNode({ ...out, direction: 'incoming', host: '', pwMode: 'set', password: 'Tajne123' }); // made-up password, shipshape:allow-secret
   assert.equal(blocks.length, 2);
   assert.match(blocks[0].text, /^set\/spider SR0XXX-3\nset\/password SR0XXX-3 Tajne123/);
   assert.match(blocks[1].text, /'login:' 'SR0XXX-3'\n'password:' 'Tajne123'/);
 });
 test('node wychodzący: hasło od nich tylko w skrypcie, moje tylko w konsoli i mailu', () => {
-  const { blocks } = newNode({ ...out, theirPassword: 'OdNich123', pwMode: 'set', password: 'OdeMnie123' }); // zmyślone hasło, shipshape:allow-secret
+  const { blocks } = newNode({ ...out, theirPassword: 'OdNich123', pwMode: 'set', password: 'OdeMnie123' }); // made-up password, shipshape:allow-secret
   const where = (p) => blocks.flatMap((b, i) => (b.text.includes(p) ? [i] : []));
   assert.deepEqual(where('OdNich123'), [1]);
   assert.deepEqual(where('OdeMnie123'), [0, 4]);
@@ -48,7 +48,7 @@ test('komendy SSH naprawdę tworzą pliki, a powtórzenie nie dubluje crona', ()
   try {
     mkdirSync(join(dir, 'connect')); mkdirSync(join(dir, 'local_cmd'));
     writeFileSync(join(dir, 'local_cmd/crontab'), '# stary wpis');
-    const b = newNode({ ...out, root: '/ROOT', theirPassword: 'Tajne123' }).blocks; // zmyślone hasło, shipshape:allow-secret
+    const b = newNode({ ...out, root: '/ROOT', theirPassword: 'Tajne123' }).blocks; // made-up password, shipshape:allow-secret
     const script = `${b[1].text}\n${b[2].text}\n`.replaceAll('/ROOT', '.');
     const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
     for (let i = 0; i < 2; i++) execFileSync(bash, ['-s'], { cwd: dir, input: script });
@@ -63,7 +63,7 @@ test('losowe hasło przechodzi walidację', () => {
   assert.equal(newUser({ ...mine, call: 'SP0ABC', pwMode: 'set', password: makePassword() }).blocks.length, 2);
 });
 test('hasło nadane przez innego operatora nie jest nadpisywane', () => {
-  const x = { pwMode: 'existing', password: 'StareWpisane1' }; // zmyślone hasło, shipshape:allow-secret
+  const x = { pwMode: 'existing', password: 'StareWpisane1' }; // made-up password, shipshape:allow-secret
   for (const { blocks } of [newUser({ ...mine, call: 'SP0ABC', ...x }), newNode({ ...out, ...x }), newNode({ ...out, direction: 'incoming', ...x })]) {
     const all = blocks.map((b) => b.text).join('\n');
     assert.ok(blocks.length && !/^set\/password/m.test(all) && !all.includes('StareWpisane1'));

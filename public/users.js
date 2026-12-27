@@ -1,4 +1,4 @@
-// Lista użytkowników. Ładuje się dopiero po otwarciu zakładki.
+// User list. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { api, day, el, message, table } from './api.js';
 
@@ -31,7 +31,7 @@ export function startUsers({ view, change, card }) {
     asked++;
     const found = users.filter((u) => !text || `${u.call} ${u.name} ${u.qth}`.toUpperCase().includes(text));
     let hits = found.filter((u) => FILTERS[show.value][1](u, now));
-    // Szukany znak pokazujemy także wtedy, gdy nie pasuje do wybranej grupy.
+    // The callsign searched for is shown even if it does not belong to the selected group.
     const wider = Boolean(text) && !hits.length && found.length > 0;
     if (wider) hits = found;
     if (CALL.test(text) && !users.some((u) => u.call === text)) timer = setTimeout(() => ask(text), 600);

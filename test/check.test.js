@@ -26,7 +26,7 @@ test('polecenie działa w prawdziwej powłoce', { skip: spawnSync('sh', ['-c', '
   const r = spawnSync('sh', ['-s'], { input: `d="$(mktemp -d)"; mkdir -p "$d/connect" "$d/local_data" "$d/perl"; echo "our \\$version = '1.57'; our \\$build = '46'; our \\$gitversion = '855513b[i]';" > "$d/perl/Version.pm"\ng() { git -C "$d" -c user.name=x -c user.email=x@example.org "$@" >/dev/null 2>&1; }; g init; g commit --allow-empty -m a; g tag -a 1.57 -m a; g commit --allow-empty -m b; g commit --allow-empty -m c\n(${checkCommand('$d')})\n(${healthCommand('$d')})\nrm -rf "\${d:?}"\n`, encoding: 'utf8' });
   assert.match(r.stdout, /WERSJA version 1\.57\nBUILD 2\nKATALOG/);
   assert.match(parseCheck(good, { sysop: 'SP0AAA', supervise: { comesBack: true } })[0].text, /^1\.57 build 940\.$/);
-  assert.deepEqual(r.stdout.match(/^WERSJA version = .*$/gm), ["WERSJA version = '1.57'"]); // stan serwera, bez gitversion
+  assert.deepEqual(r.stdout.match(/^WERSJA version = .*$/gm), ["WERSJA version = '1.57'"]); // server status, without gitversion
   assert.match(r.stdout, /KATALOG connect tak\nKATALOG local_cmd brak/);
   assert.match(r.stdout, /BAZA brak\nLOGI brak\nDOM \d+\n=====KONIEC/);
 });

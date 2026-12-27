@@ -1,4 +1,4 @@
-// Kopie ustawień: lista, porządki i przywracanie pojedynczych plików. Ładuje się dopiero po otwarciu zakładki.
+// Settings backups: the list, clean-up and restoring single files. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { api, ask as askIn, el, message, size, table } from './api.js';
 
@@ -17,7 +17,7 @@ export function startBackups({ view }) {
   const picked = new Set();
 
   const buttons = (off) => view.querySelectorAll('button').forEach((b) => { b.disabled = off || b.className === 'done'; });
-  // Jedna rzecz naraz: na czas pracy przyciski są wyłączone.
+  // One thing at a time: buttons are disabled while work is in progress.
   async function work(text, job) {
     buttons(true);
     info.textContent = text;
@@ -50,7 +50,7 @@ export function startBackups({ view }) {
       const get = el('button', { type: 'button', disabled: x.here, className: x.here ? 'done' : '', ariaLabel: t`Pobierz kopię z ${new Date(x.time).toLocaleString(locale())}` }, x.here ? t('Pobrana') : t('Pobierz'));
       get.onclick = () => work(t('Pobieram kopię…'), async () => { const done = await api('/api/backup-get', { name: x.name }); await refresh(done.text); });
       const box = el('input', { type: 'checkbox', ariaLabel: t`Zaznacz kopię z ${new Date(x.time).toLocaleString(locale())}` });
-      // Zmiana wyboru unieważnia pytanie, które mogło już być na ekranie.
+      // Changing the selection cancels a question that may already be on the screen.
       box.onchange = () => { if (box.checked) picked.add(x.name); else picked.delete(x.name); ask.replaceChildren(); count(); };
       return el('tr', {}, el('td', {}, box), el('td', {}, new Date(x.time).toLocaleString(locale())), el('td', {}, size(x.size)), el('td', {}, x.reason), el('td', { className: 'actions' }, b, get));
     })) : el('p', {}, t('Nie ma jeszcze żadnej kopii.')));

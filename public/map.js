@@ -1,4 +1,4 @@
-// Mapa połączeń. Ładuje się dopiero po otwarciu zakładki.
+// Connection map. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { startAlerts } from './alerts.js';
 import { api, el, message } from './api.js';
@@ -70,16 +70,16 @@ export function startMap({ change, card, form, view, getMine, setMine, onConnect
     form.querySelector('#keyField').hidden = !byKey;
     form.querySelector('#passwordLabel').textContent = byKey ? t('Hasło klucza (jeśli je ma)') : t('Hasło');
     f.password.required = !byKey;
-    if (byKey && !f.keyPath.value) try { const [first] = (await api('/api/keys', {})).paths; if (first && !f.keyPath.value) f.keyPath.value = first; } catch { /* wpisze się ręcznie */ }
+    if (byKey && !f.keyPath.value) try { const [first] = (await api('/api/keys', {})).paths; if (first && !f.keyPath.value) f.keyPath.value = first; } catch { /* can be typed by hand */ }
   }
   f.auth.addEventListener('change', drawAuth);
   drawAuth();
 
-  // Przyciski tylko otwierają wypełniony formularz. Samą zmianę robi dopiero Wykonaj, po pytaniu.
+  // The buttons only open a filled-in form. The change itself is made by Run, after a question.
   const NODE = [[t('Zmień adres'), 'address'], [t('Moje hasło u niego'), 'theirPassword'], [t('Jego hasło u mnie'), 'password'], [t('Telnet albo SSH'), 'transport'], [t('Wyłącz link'), 'linkOff'], [t('Włącz link'), 'linkOn'], [t('Usuń całkiem'), 'removeNode']];
   const USER = [[t('Nowe hasło'), 'password'], [t('Usuń hasło'), 'noPassword'], [t('Zablokuj'), 'lock'], [t('Odblokuj'), 'unlock'], [t('Usuń'), 'removeUser']];
   function drawActions(kind, linked) {
-    // Mapa odświeża się co kilka sekund: bez zmian nie ruszamy przycisków, żeby nie znikały pod kursorem.
+    // The map refreshes every few seconds: with no changes we leave the buttons alone, so that they do not vanish under the cursor.
     const key = `${kind} ${selected} ${linked}`;
     if (key === actionsKey) return;
     actionsKey = key;
@@ -200,7 +200,7 @@ export function startMap({ change, card, form, view, getMine, setMine, onConnect
         return;
       }
       const mine = getMine();
-      // Znak bierzemy z serwera. Inny niż wpisany oznacza, że i reszta pól była dla innego noda.
+      // The callsign comes from the server. If it differs from the one typed, the other fields were for another node too.
       if (mine.myNode.trim().toUpperCase() !== s.node) setMine({ myNode: s.node, ...(mine.myNode.trim() && { myHost: '', myPort: '7300' }) });
       const id = saved.put({ host, port, username: username.trim(), viewer, auth, keyPath }, getMine());
       drawProfiles();

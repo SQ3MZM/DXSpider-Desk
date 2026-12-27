@@ -1,10 +1,10 @@
-// Dla i18n.test.js: teksty opakowane w t oraz polskie teksty, których nikt nie opakował.
+// For i18n.test.js: texts wrapped in t, and Polish texts that nobody has wrapped.
 const acorn = require('internal/deps/acorn/acorn/dist/acorn');
 const { readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 
 const root = join(__dirname, '..');
-// Skrypty dla serwera, wpisy dziennika czytane przez program i wiadomość po polsku dla polskiego użytkownika.
+// Scripts for the server, log entries that the program reads, and a message in Polish for a Polish user.
 const FINE = /KONIEC|\$\(|\bexit 1\b|sqlite|^(ogłoszenie \(|wiadomość do|usunięcie wiadomości)|^(Cześć!|Stare już nie działa\.|BŁĄD|brak, za zgodą)$|^Nowe hasło dla/;
 const files = ['lib', 'public'].flatMap((d) => readdirSync(join(root, d)).filter((f) => f.endsWith('.js') && !['en.js', 'i18n.js'].includes(f)).map((f) => join(d, f)));
 const wrapped = new Set();

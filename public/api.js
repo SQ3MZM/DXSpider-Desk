@@ -1,4 +1,4 @@
-// Wspólne drobiazgi widoków, które rozmawiają z programem.
+// Small helpers shared by the views that talk to the program.
 import { locale, comma, headers, t } from './i18n.js';
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const api = async (path, body) => {
@@ -10,7 +10,7 @@ export const api = async (path, body) => {
 export const message = (e) => (e instanceof TypeError ? t('Program został zamknięty. Uruchom go ponownie.') : e.message);
 export const day = (seconds) => (seconds ? new Date(seconds * 1000).toLocaleDateString(locale()) : '–');
 export const table = (heads, rows) => el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ...heads.map((h) => el('th', { scope: 'col' }, h)))), el('tbody', {}, ...rows)));
-// Pytanie z przyciskami Tak/Anuluj w podanym miejscu strony.
+// A question with Yes/Cancel buttons at the given place on the page.
 export function ask(place, question, yes) {
   const ok = el('button', { type: 'button', className: 'main' }, t('Tak'));
   const no = el('button', { type: 'button' }, t('Anuluj'));

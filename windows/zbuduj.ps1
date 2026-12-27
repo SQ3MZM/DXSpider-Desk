@@ -1,4 +1,4 @@
-﻿# Buduje instalator: wynik\DXSpider-Desk-Setup-<wersja>.exe. Niczego nie pobiera: Node.js bierze z tego komputera, kompilator z Windows, a WebView2 z katalogu webview2.
+﻿# Builds the installer: wynik\DXSpider-Desk-Setup-<version>.exe. Downloads nothing: takes Node.js from this computer, the compiler from Windows and WebView2 from the webview2 directory.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
@@ -14,7 +14,7 @@ Copy-Item $node "$work\node.exe"
 $webview = "$PSScriptRoot\webview2"
 foreach ($x in Get-ChildItem "$webview\*.dll") { if ((Get-AuthenticodeSignature $x.FullName).Status -ne 'Valid') { throw "Zły podpis: $x" }; Copy-Item $x.FullName $work }
 foreach ($x in 'LICENSE', 'NOTICE') { Copy-Item "$webview\$x.txt" "$work\WebView2-$x.txt" }
-# Tylko biblioteki potrzebne do działania, bez narzędzi do budowania.
+# Only the libraries needed to run, without build tools.
 Push-Location $root
 $libraries = @(npm ls --omit=dev --all --parseable | Select-Object -Skip 1)
 Pop-Location

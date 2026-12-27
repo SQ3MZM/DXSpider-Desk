@@ -1,4 +1,4 @@
-// Filtry spotów: lista zapisanych i układanie nowego. Ładuje się dopiero po otwarciu zakładki.
+// Spot filters: the saved ones and building a new one. Loads only when the tab is opened.
 import { t } from './i18n.js';
 import { api, ask, el, message, table } from './api.js';
 import { AREAS, BANDS, MODES, filterTarget, rules } from './filters-rules.js';

@@ -1,8 +1,8 @@
-// Układa reguły filtra spotów z pól formularza. Używa tego i strona, i program przed wysłaniem.
+// Builds spot filter rules from the form fields. Used both by the page and by the program before sending.
 import { t } from './i18n.js';
 export const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', '4m', '2m', '70cm'];
 export const MODES = { get ft() { return t('FT8 i FT4'); }, cw: 'CW', ssb: 'SSB', rtty: 'RTTY' };
-// Strefy CQ, więc granice kontynentów są przybliżone.
+// CQ zones, so the continent borders are approximate.
 export const AREAS = { get any() { return [t('Cały świat'), '']; }, get eu() { return [t('Europa'), '14,15,16,20,40']; }, get na() { return [t('Ameryka Północna'), '1-8']; }, get sa() { return [t('Ameryka Południowa'), '9-13']; }, get as() { return [t('Azja'), '17-26']; }, get af() { return [t('Afryka'), '33-39']; }, get oc() { return [t('Oceania'), '27-32']; } };
 const FT = 'on all/ft8,all/ft4 or info ft8,ft4';
 const picked = (x, allowed) => (Array.isArray(x) ? [...new Set(x)].filter((v) => allowed.includes(v)) : []);
@@ -20,7 +20,7 @@ export function rules(input) {
   return { reject, accept, countries };
 }
 
-// Kto i w którą stronę; zwraca null przy złych danych.
+// Who and in which direction; returns null for bad input.
 export function filterTarget({ call: raw, direction }) {
   const text = String(raw ?? '').trim();
   const call = /^(node|user)_default$/i.test(text) ? text.toLowerCase() : text.toUpperCase();

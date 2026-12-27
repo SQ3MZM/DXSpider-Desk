@@ -1,4 +1,4 @@
-// Przegląd partnerów: najpierw szybka tabela, potem sprawdzanie niepołączonych po kilku naraz.
+// Partner overview: a quick table first, then the disconnected ones are checked a few at a time.
 import { t } from './i18n.js';
 import { api, day, el, message, table } from './api.js';
 

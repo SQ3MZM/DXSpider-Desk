@@ -1,4 +1,4 @@
-// Próbny serwer SSH i próbny DXSpider; format odpowiedzi skopiowany z prawdziwego noda (1.57).
+// A fake SSH server and a fake DXSpider; the answer format is copied from a real node (1.57).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
@@ -35,7 +35,7 @@ test('parser wierszy links', () => {
 
 const listen = async (s) => { s.listen(0, '127.0.0.1'); await once(s, 'listening'); return s.address().port; };
 async function world(t, { rows = ROWS, busy = '', throttled = '-', known = [], refuse = '', shellCode = 0, script = '', route = '', backupCode = 0 } = {}) {
-  rmSync(process.env.KNOWN_HOSTS, { force: true }); // system potrafi dać dwóm testom ten sam port
+  rmSync(process.env.KNOWN_HOSTS, { force: true }); // the system may give two tests the same port
   const w = { rows, received: [], execs: [], scripts: [], backups: 0, passwords: [], dxSockets: [] };
   const dx = net.createServer((sock) => {
     w.dxSockets.push(sock); sock.on('error', () => {});
@@ -108,23 +108,23 @@ test('nieznany serwer: najpierw odcisk, hasło nie wychodzi; potem mapa i tylko 
   await new Promise((r) => setTimeout(r, 400));
   assert.equal(session.status().state, 'off');
   assert.match(session.status().reason, /przerwane/);
-  // zapamiętany odcisk: drugi raz bez pytania; złe hasło daje jasny komunikat
+  // remembered fingerprint: no question the second time; a wrong password gives a clear message
   await assert.rejects(session.connect({ ...w.input, password: 'zle' }), /login lub hasło/);
 });
 
 test('logowanie kluczem: zwykłym, zaszyfrowanym i jasne odmowy', async (t) => {
   const w = await world(t);
   const good = ssh2.utils.generateKeyPairSync('ed25519');
-  const locked = ssh2.utils.generateKeyPairSync('ed25519', { passphrase: 'sezam12', cipher: 'aes256-cbc' }); // zmyślone hasło, shipshape:allow-secret
+  const locked = ssh2.utils.generateKeyPairSync('ed25519', { passphrase: 'sezam12', cipher: 'aes256-cbc' }); // made-up password, shipshape:allow-secret
   const file = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
   const input = { ...w.input, auth: 'key', password: '' };
   const tries = [[file('zly', 'nic'), /Nie rozpoznaję/], [file('k.pub', good.public), /publiczny/], [file('nowy.ppk', 'PuTTY-User-Key-File-3: x'), /PuTTYgen/], [join(dir, 'brak'), /odczytać/], ['id_rsa', /pełną ścieżkę/], ['\\\\obcy\\k', /pełną ścieżkę/], [file('szyfr', locked.private), /zaszyfrowany/]];
   for (const [keyPath, say] of tries) await assert.rejects(session.connect({ ...input, keyPath }), say, keyPath);
   await assert.rejects(session.connect({ ...input, keyPath: join(dir, 'szyfr'), password: 'zle' }), /Złe hasło klucza/);
   w.publicKey = locked.public;
-  const { fingerprint } = await session.connect({ ...input, keyPath: join(dir, 'szyfr'), password: 'sezam12' }); // zmyślone hasło, shipshape:allow-secret
+  const { fingerprint } = await session.connect({ ...input, keyPath: join(dir, 'szyfr'), password: 'sezam12' }); // made-up password, shipshape:allow-secret
   await assert.rejects(session.connect({ ...input, keyPath: file('inny', good.private), trust: fingerprint }), /login lub klucz/);
-  const s = await session.connect({ ...input, keyPath: join(dir, 'szyfr'), password: 'sezam12', trust: fingerprint }); // zmyślone hasło, shipshape:allow-secret
+  const s = await session.connect({ ...input, keyPath: join(dir, 'szyfr'), password: 'sezam12', trust: fingerprint }); // made-up password, shipshape:allow-secret
   assert.deepEqual([s.state, w.byKey, w.passwords.length], ['on', true, 0]);
 });
 
@@ -150,8 +150,8 @@ test('złe dane są odrzucane przed łączeniem', async () => {
 });
 
 const mine = { myNode: 'SR0AAA-2', myHost: 'dx.example.org', myPort: '7300', root: '/spider' };
-const user = { ...mine, call: 'SP0ABC', name: 'Jan', pwMode: 'set', password: 'abcd2345' }; // zmyślone hasło, shipshape:allow-secret
-const node = { ...mine, call: 'SR0QQQ-1', host: 'node.example.net', port: '7300', type: 'spider', direction: 'outgoing', theirPassword: 'odnich99', pwMode: 'none' }; // zmyślone hasło, shipshape:allow-secret
+const user = { ...mine, call: 'SP0ABC', name: 'Jan', pwMode: 'set', password: 'abcd2345' }; // made-up password, shipshape:allow-secret
+const node = { ...mine, call: 'SR0QQQ-1', host: 'node.example.net', port: '7300', type: 'spider', direction: 'outgoing', theirPassword: 'odnich99', pwMode: 'none' }; // made-up password, shipshape:allow-secret
 async function connected(t, options) {
   const w = await world(t, options);
   const { fingerprint } = await session.connect(w.input);
@@ -207,7 +207,7 @@ test('wykonanie: otwarta konsola sysopa zostaje, nic się nie zmienia', async (t
 const edit = (action, more = {}) => ({ kind: 'change', input: { ...mine, call: 'SP0ABC', action, ...more } });
 test('wykonanie: zmiana zawsze pyta, potem kopia, potem komendy', async (t) => {
   const w = await connected(t, { known: ['SP0ABC'] });
-  const job = edit('password', { password: 'nowe5678' }); // zmyślone hasło, shipshape:allow-secret
+  const job = edit('password', { password: 'nowe5678' }); // made-up password, shipshape:allow-secret
   assert.match((await session.execute(job)).confirm, /stare przestanie działać/);
   assert.deepEqual([w.backups, w.sent().length], [0, 0]);
   const r = await session.execute({ ...job, confirmed: true });
@@ -270,11 +270,11 @@ test('wykonanie własnej komendy: czytająca od razu, zmieniająca po zgodzie i 
   const read = await session.command({ command: 'show/dx 10' });
   assert.deepEqual([read.command, read.sysop, read.lines.length], ['show/dx 10', false, 1]);
   assert.equal(w.sent().length, 0);
-  assert.match((await session.command({ command: 'set/password SP0ABC tajne123' })).confirm, /jako SP0AAA/); // zmyślone hasło, shipshape:allow-secret
+  assert.match((await session.command({ command: 'set/password SP0ABC tajne123' })).confirm, /jako SP0AAA/); // made-up password, shipshape:allow-secret
   assert.equal(w.sent().length, 0);
-  const done = await session.command({ command: 'set/password SP0ABC tajne123', confirmed: true }); // zmyślone hasło, shipshape:allow-secret
+  const done = await session.command({ command: 'set/password SP0ABC tajne123', confirmed: true }); // made-up password, shipshape:allow-secret
   assert.deepEqual(done.lines, ['Password set or changed for SP0ABC']);
-  assert.ok(w.sent().includes('set/password SP0ABC tajne123')); // zmyślone hasło, shipshape:allow-secret
+  assert.ok(w.sent().includes('set/password SP0ABC tajne123')); // made-up password, shipshape:allow-secret
   assert.ok(!readFileSync(process.env.ACTION_LOG, 'utf8').includes('tajne123'));
 });
 test('wykonanie: blokada częstych logowań daje jasny komunikat i przerwę', async (t) => {

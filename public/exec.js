@@ -1,4 +1,4 @@
-// Przycisk „Wykonaj”. Wysyła pola formularza; komendy układa i sprawdza serwer aplikacji.
+// The "Run" button. Sends the form fields; the commands are built and checked by the application server.
 import { headers, t } from './i18n.js';
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -14,7 +14,7 @@ export function setForm(next, visible = true, wait = '') {
   $('#execRun').disabled = !next;
   $('#execHint').textContent = wait || (next ? t('Program wykona komendy widoczne poniżej. Możesz też skopiować je i wkleić ręcznie.') : t('Przycisk włączy się, gdy uzupełnisz pola wymienione poniżej.'));
   job = next;
-  // Wynik zostaje na ekranie, dopóki ktoś nie zmieni formularza.
+  // The result stays on the screen until someone changes the form.
   if (sig === signature) return;
   signature = sig;
   $('#execLog').replaceChildren();

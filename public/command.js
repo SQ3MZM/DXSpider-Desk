@@ -1,4 +1,4 @@
-// Własna komenda DXSpidera. Ładuje się dopiero po otwarciu zakładki.
+// A custom DXSpider command. Loads only when the tab is opened.
 import { t } from './i18n.js';
 import { api, ask, el, message } from './api.js';
 
@@ -35,7 +35,7 @@ export function startCommand({ view }) {
     if (command && !working) { if (past.at(-1) !== command) past.push(command); at = past.length; }
     send(command);
   });
-  // Strzałki przywołują poprzednie komendy; historia znika po zamknięciu karty.
+  // The arrow keys bring back earlier commands; the history is gone once the tab is closed.
   input.addEventListener('keydown', (e) => {
     const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
     if (!step || !past.length) return;

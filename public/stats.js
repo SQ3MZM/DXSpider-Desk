@@ -1,4 +1,4 @@
-// Statystyki z ostatnich 30 dni. Ładuje się dopiero po otwarciu zakładki.
+// Statistics for the last 30 days. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { api, el, message, table } from './api.js';
 
@@ -7,7 +7,7 @@ const svg = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(N
 const num = (n) => (n === null ? t('brak danych') : n.toLocaleString(locale()));
 const date = (t) => new Date(t).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
-// Najbliższa okrągła liczba w górę, podzielna na pół.
+// The nearest round number upwards that divides by two.
 export function nice(max) {
   if (max <= 2) return 2;
   const p = 10 ** Math.floor(Math.log10(max));
@@ -28,7 +28,7 @@ function columns(title, days, key) {
     const x = LEFT + i * slot + 3, w = slot - 6, h = BASE - y(d[key] ?? 0), r = Math.min(4, h);
     const g = svg('g', {});
     if (h > 0) g.append(svg('path', { class: i === last ? 'bar now' : 'bar', d: `M${x} ${BASE}v${r - h}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - r}z` }));
-    // Pole do najechania jest większe niż sam słupek.
+    // The hover area is larger than the bar itself.
     g.append(svg('rect', { class: 'hit', x: LEFT + i * slot, y: 0, width: slot, height: H }));
     g.addEventListener('pointerenter', () => show(i));
     plot.append(g);

@@ -31,13 +31,13 @@ for (const f of [forms.node, forms.change]) for (const [value, label] of Object.
 for (const [value, [label]] of Object.entries(ACTIONS)) forms.change.action.append(el('option', { value }, label));
 
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem('mine')) || {}; } catch { /* uszkodzony zapis: wartości domyślne */ }
+try { saved = JSON.parse(localStorage.getItem('mine')) || {}; } catch { /* damaged entry: default values */ }
 for (const [k, v] of Object.entries({ myNode: '', myHost: '', myPort: '7300', root: '/spider', ...saved })) {
   if (mine.elements[k]) mine.elements[k].value = v;
 }
 $('#mineBox').open = !mine.elements.myNode.value;
 
-// Każdy nowy znak dostaje własne losowe hasło; ręcznie wpisanego nie ruszamy.
+// Every new callsign gets its own random password; one typed by hand is left alone.
 const auto = new WeakMap();
 function fresh(form) {
   const field = form.elements.password;
@@ -68,7 +68,7 @@ async function copy(button, text) {
   setTimeout(() => { button.textContent = t('Kopiuj'); }, 1800);
 }
 
-// Nody pytają o znak różnie (login:, call:…), a skrypt połączenia musi czekać na właściwe słowo. Program sam odczytuje powitanie partnera.
+// Nodes ask for the callsign in different ways (login:, call:…), and the connect script has to wait for the right word. The program reads the partner's greeting by itself.
 let asking = '';
 let asked = '';
 const usesPrompt = () => { const f = forms.node.elements; return f.direction.value === 'outgoing' && f.link.value === 'telnet'; };
@@ -92,10 +92,10 @@ async function askPrompt() {
       : r.answers ? t('Node odpowiada, ale nie rozpoznaję jego prośby o znak. Skrypt będzie czekał na „login:”, jak u większości nodów.')
         : t('Node teraz nie odpowiada. Sprawdź adres i port. Skrypt będzie czekał na „login:”, jak u większości nodów.');
   } catch (e) { text = message(e); }
-  // W tym czasie ktoś mógł wpisać inny adres.
+  // Someone may have typed a different address in the meantime.
   if (asking !== target) return;
   asking = '';
-  // Bez wyniku następne wyjście z pola sprawdzi jeszcze raz.
+  // Without a result, leaving the field again will repeat the check.
   if (!prompt) asked = '';
   f.prompt.value = prompt;
   info.textContent = text;
@@ -117,7 +117,7 @@ function render() {
   if (!isSpider) node.link.value = 'telnet';
   const link = node.link.value;
   forms.node.querySelector('[data-type]').hidden = !isSpider;
-  // np. „outgoing ssh”: ja do nich, dowolny rodzaj SSH.
+  // e.g. "outgoing ssh": I connect to them, any kind of SSH.
   forms.node.querySelectorAll('[data-when]').forEach((x) => { const [way, kind] = x.dataset.when.split(' '); x.hidden = way !== node.direction.value || !link.startsWith(kind); });
   $('#target').hidden = !outgoing;
   $('#promptInfo').hidden = !usesPrompt();
@@ -196,7 +196,7 @@ document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => showT
 
 function openChange(call, action) {
   const f = forms.change.elements;
-  // Adres i hasło wpisane dla innego znaku nie mogą przejść na ten.
+  // An address and password typed for another callsign must not carry over to this one.
   if (f.call.value.trim().toUpperCase() !== call) { f.host.value = ''; f.port.value = '7300'; f.theirPassword.value = ''; f.theirHostKey.value = ''; f.theirKey.value = ''; }
   f.call.value = call;
   if (action) f.action.value = action;
@@ -227,7 +227,7 @@ function startMapOnce() {
   return map;
 }
 
-// Widoki ładują się dopiero przy pierwszym otwarciu zakładki.
+// Views load only when their tab is first opened.
 const views = {
   users: () => import('./users.js').then((m) => m.startUsers({ view: $('#users'), change: openChange, card: openCard })),
   spots: () => import('./spots.js').then((m) => m.startSpots({ view: $('#spots'), visible: () => tab === 'spots' })),
@@ -254,7 +254,7 @@ function loadView() {
 }
 
 render();
-// Po odświeżeniu strony pilnowanie linków działa dalej, także gdy mapa nie jest otwarta.
+// After a page refresh the links are still watched, even when the map is not open.
 api('/api/status').then((s) => { if (s.state === 'on') startMapOnce(); }, () => {});
 
 showVersion({ foot: $('#foot'), help: $('#help') });

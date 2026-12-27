@@ -1,4 +1,4 @@
-// Sprawdzenie serwera: samo przy pierwszym połączeniu z danym serwerem, potem na przycisk.
+// Server check: automatic on the first connection to a given server, then on a button.
 import { t } from './i18n.js';
 import { api, el, message, table } from './api.js';
 

@@ -1,4 +1,4 @@
-// Każdy polski tekst programu ma mieć angielski odpowiednik.
+// Every Polish text in the program must have an English counterpart.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -20,7 +20,7 @@ test('tłumaczenia mają te same wstawki, odstęp na początku i kropkę na koń
 });
 
 test('wszystkie teksty w kodzie są w słowniku', (t2) => {
-  // Parser jest częścią Node, ale nie jest oficjalnie udostępniony.
+  // The parser is part of Node, but is not officially exposed.
   const r = spawnSync(process.execPath, ['--expose-internals', new URL('../scripts/strings.cjs', import.meta.url).pathname.replace(/^\/(?=[A-Z]:)/i, '').replaceAll('%20', ' ')], { encoding: 'utf8' });
   if (/Cannot find module|No such built-in/.test(r.stderr)) return t2.skip('ta wersja Node nie ma parsera');
   assert.equal(r.status, 0, r.stderr);
@@ -62,8 +62,8 @@ test('po angielsku: wstawki, liczby, komendy i skrypty bez polskich słów', (t2
   assert.equal(comma('1.5'), '1.5');
   assert.equal(said('Tego pliku już nie ma.\n'), 'This file no longer exists.\n');
   const mine = { myNode: 'SR0AAA-2', myHost: 'dx.example.org', myPort: '7300', root: '/spider' };
-  const all = [newUser({ ...mine, call: 'SP0ABC', name: 'Jan', pwMode: 'set', password: 'abc12345' }), newNode({ ...mine, call: 'SR0XXX-3', type: 'spider', host: 'a.example.org', port: '7300' }), // zmyślone hasło, shipshape:allow-secret
-    ...Object.keys(ACTIONS).map((action) => newChange({ ...mine, action, call: 'SR0XXX-3', host: 'a.example.org', port: '7300', password: 'abc12345', theirPassword: 'abc12345', theirKey: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${'a'.repeat(43)}`, level: '1' }))]; // zmyślone hasło, shipshape:allow-secret
+  const all = [newUser({ ...mine, call: 'SP0ABC', name: 'Jan', pwMode: 'set', password: 'abc12345' }), newNode({ ...mine, call: 'SR0XXX-3', type: 'spider', host: 'a.example.org', port: '7300' }), // made-up password, shipshape:allow-secret
+    ...Object.keys(ACTIONS).map((action) => newChange({ ...mine, action, call: 'SR0XXX-3', host: 'a.example.org', port: '7300', password: 'abc12345', theirPassword: 'abc12345', theirKey: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${'a'.repeat(43)}`, level: '1' }))]; // made-up password, shipshape:allow-secret
   const sh = spawnSync('sh', ['-c', 'true']).status === 0;
   for (const { errors, blocks } of all) {
     assert.deepEqual(errors, {});

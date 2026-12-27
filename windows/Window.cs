@@ -1,5 +1,5 @@
-// Okno programu. Stronę pokazuje WebView2, składnik Windows, który aktualizuje się sam.
-// Strona i SSH działają w osobnym procesie: node.exe z tym samym server.js co przy start.cmd.
+// The program window. The page is shown by WebView2, a Windows component that updates itself.
+// The page and SSH run in a separate process: node.exe with the same server.js as start.cmd uses.
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -30,14 +30,14 @@ static class Program
     [STAThread]
     static int Main()
     {
-        // Po starcie z instalatora Windows przekazuje tryb zgodności dalej. Okno i serwer go nie potrzebują.
+        // When started from the installer, Windows passes the compatibility mode on. The window and the server do not need it.
         Environment.SetEnvironmentVariable("__COMPAT_LAYER", null);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         bool first;
         using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\DXSpiderDeskShow" + Port, out first))
         {
-            // Drugie kliknięcie ikony pokazuje okno, które już działa.
+            // A second click on the icon shows the window that is already running.
             if (!first) { Native.AllowSetForegroundWindow(-1); show.Set(); return 0; }
             try { CoreWebView2Environment.GetAvailableBrowserVersionString(); }
             catch (WebView2RuntimeNotFoundException)
@@ -58,7 +58,7 @@ static class Native
     [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
 }
 
-// Okno ze stroną programu. Pomoc otwiera się w drugim takim samym.
+// The window with the program's page. Help opens in a second one just like it.
 class PageWindow : Form
 {
     protected readonly WebView2 View = new WebView2 { Dock = DockStyle.Fill };
@@ -70,7 +70,7 @@ class PageWindow : Form
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = SystemColors.Window;
         StartPosition = FormStartPosition.CenterScreen;
-        // Skala z całego ekranu: CreateGraphics() okna utworzyłoby je za wcześnie, w złym rozmiarze i miejscu.
+        // Scale taken from the whole screen: the form's CreateGraphics() would create the window too early, with the wrong size and position.
         float scale;
         using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
         var screen = Screen.FromPoint(Cursor.Position).WorkingArea;
@@ -93,7 +93,7 @@ class PageWindow : Form
         page.Settings.IsStatusBarEnabled = false;
         page.Settings.IsPasswordAutosaveEnabled = false;
         page.Settings.IsGeneralAutofillEnabled = false;
-        // Okna pokazują tylko strony programu. Reszta adresów idzie do zwykłej przeglądarki.
+        // The windows show only the program's pages. Any other address goes to the default browser.
         page.NavigationStarting += (s, e) => { if (!Ours(e.Uri)) { e.Cancel = true; if (e.IsUserInitiated) Outside(e.Uri); } };
         page.NewWindowRequested += (s, e) =>
         {
@@ -183,7 +183,7 @@ class MainWindow : PageWindow
     async void ServerEnded()
     {
         if (ending) { Finish(); return; }
-        // Okno otwarte ponownie w chwili, gdy serwer strony właśnie się kończył.
+        // The window was opened again just as the page server was shutting down.
         if (DateTime.Now - reopened < TimeSpan.FromSeconds(5))
             try { reopened = DateTime.MinValue; await StartServer(); View.CoreWebView2.Navigate(Program.Address + "/"); return; } catch (Exception x) { Log(x.ToString()); }
         Fail(Program.T("Program przerwał działanie.", "The program has stopped working."));
@@ -200,7 +200,7 @@ class MainWindow : PageWindow
         Finish();
     }
 
-    // Zamknięcie okna: program kończy się od razu albo po dokończeniu zmiany, która trwa na serwerze.
+    // Closing the window: the program ends at once, or after finishing a change in progress on the server.
     protected override async void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
@@ -209,13 +209,13 @@ class MainWindow : PageWindow
         e.Cancel = ending = true;
         Hide();
         foreach (var other in new System.Collections.ArrayList(Application.OpenForms)) if (other is HelpWindow) ((Form)other).Close();
-        // Prośba jest powtarzana: strona, która wczyta się tuż po zamknięciu okna, odwołuje poprzednią.
+        // The request is repeated: a page that finishes loading just after the window closes cancels the previous one.
         while (ending && !Failed)
         {
             try { await Post("/api/quit"); }
             catch (WebException x)
             {
-                // Okno zamknięte, zanim serwer strony zaczął słuchać: nic jeszcze nie robi, więc można go przerwać.
+                // The window was closed before the page server started listening: it is not doing anything yet, so it can be stopped.
                 if (x.Status == WebExceptionStatus.ConnectFailure && server != null)
                     try { server.Kill(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
                 Finish();

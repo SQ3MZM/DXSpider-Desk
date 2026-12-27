@@ -1,4 +1,4 @@
-// Stan serwera. Ładuje się dopiero po otwarciu zakładki.
+// Server status. Loads only when the tab is opened.
 import { locale, comma, t } from './i18n.js';
 import { aboutError } from './search.js';
 import { api, ask, el, message, size, table } from './api.js';

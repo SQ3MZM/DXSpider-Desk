@@ -1,4 +1,4 @@
-// Wyszukiwarka użytkowników z podstawionym oknem i serwerem.
+// User search with a fake window and server.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

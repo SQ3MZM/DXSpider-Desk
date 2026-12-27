@@ -13,8 +13,8 @@ test('odmowy: wyłączenie, listy, kilka wierszy', () => {
 test('ostrzeżenia i hasła', () => {
   assert.match(readCommand('export_users').warning, /kasuje/);
   assert.match(readCommand('delete/user SP0ABC').warning, /usunąć/);
-  assert.equal(readCommand('set/password SP0ABC tajne1').safe, 'set/password SP0ABC …'); // zmyślone hasło, shipshape:allow-secret
-  assert.equal(hideAnswer('passwd => tajne1'), 'passwd => ***'); // zmyślone hasło, shipshape:allow-secret
+  assert.equal(readCommand('set/password SP0ABC tajne1').safe, 'set/password SP0ABC …'); // made-up password, shipshape:allow-secret
+  assert.equal(hideAnswer('passwd => tajne1'), 'passwd => ***'); // made-up password, shipshape:allow-secret
   assert.equal(hideAnswer('Password set or changed for SP0ABC'), 'Password set or changed for SP0ABC');
   assert.ok(notAllowed(['Not Allowed']) && !notAllowed(['SP0ABC: Not Allowed here']));
 });

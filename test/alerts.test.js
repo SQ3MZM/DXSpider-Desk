@@ -1,4 +1,4 @@
-// Logika powiadomień z podstawionym oknem i przeglądarką.
+// Notification logic with a fake window and browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

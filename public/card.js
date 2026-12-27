@@ -1,4 +1,4 @@
-// Karta znaku: wszystko o jednym użytkowniku lub nodzie. Ładuje się dopiero po otwarciu.
+// Callsign card: everything about one user or node. Loads only when opened.
 import { locale, t } from './i18n.js';
 import { api, day, el, message, table } from './api.js';
 

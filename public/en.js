@@ -1,4 +1,4 @@
-// Angielskie teksty programu. Klucz to tekst polski z kodu; {0}, {1} to wstawiane wartości.
+// English texts of the program. The key is the Polish text from the code; {0}, {1} are inserted values.
 export const EN = {
   "Sprawdzam, o co pyta node partnera. To potrwa kilka sekund.": "Checking what the partner's node asks for. This takes a few seconds.",
   "Node odpowiada i pyta „{0}”. Skrypt połączenia jest do tego dopasowany.": "The node answers and asks “{0}”. The connect script is adjusted to that.",
@@ -960,7 +960,7 @@ export const EN = {
   "Znak, imię albo QTH": "Callsign, name or QTH",
 };
 
-// Komunikaty skryptów wykonywanych na serwerze: zamieniane w ich odpowiedzi.
+// Messages from scripts run on the server: replaced in their answers.
 export const SCRIPTS = [
   ["kopia bazy jest pusta", "the database copy is empty"],
   ["kopia bazy jest uszkodzona", "the database copy is damaged"],

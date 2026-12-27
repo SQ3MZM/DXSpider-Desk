@@ -1,4 +1,4 @@
-// Powiadomienia, gdy link padnie. Krótkie zerwania pomijamy, bo linki często wracają same po chwili.
+// Notifications when a link goes down. Short drops are skipped, because links often come back by themselves after a moment.
 import { locale, t } from './i18n.js';
 import { el } from './api.js';
 
@@ -28,7 +28,7 @@ export function startAlerts({ box, open, delay = 120000, comeback = 900000 }) {
   button.onclick = async () => {
     if (on) on = false;
     else if (globalThis.Notification) on = await Notification.requestPermission() === 'granted';
-    try { localStorage.setItem('alerts', on ? 'on' : 'off'); } catch { /* bez zapisu: tylko do zamknięcia karty */ }
+    try { localStorage.setItem('alerts', on ? 'on' : 'off'); } catch { /* not saved: lasts only until the tab is closed */ }
     label();
   };
   label();
@@ -45,7 +45,7 @@ export function startAlerts({ box, open, delay = 120000, comeback = 900000 }) {
     wasOn = true;
     const now = Date.now();
     const down = new Map((s.lost ?? []).filter((x) => now - x.since >= delay).map((x) => [x.call, x.since]));
-    // Po restarcie DXSpidera partnerzy łączą się co kilka, kilkanaście minut, zależnie od crontaba.
+    // After a DXSpider restart partners connect every few minutes or every dozen or so, depending on the crontab.
     const back = s.returning ?? [];
     const missing = new Map(back.filter((x) => now - x.since >= comeback).map((x) => [x.call, x.since]));
     const soon = back.filter((x) => !missing.has(x.call));

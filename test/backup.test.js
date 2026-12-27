@@ -1,4 +1,4 @@
-// Skrypty kopii uruchamiane w prawdziwej powłoce, z podstawionym katalogiem domowym.
+// Backup scripts run in a real shell, with a substituted home directory.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

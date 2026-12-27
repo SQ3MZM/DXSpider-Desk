@@ -1,4 +1,4 @@
-// Instalator: rozpakowuje program dla bieżącego użytkownika, bez praw administratora. Uruchomiony ponownie aktualizuje.
+// Installer: unpacks the program for the current user, without administrator rights. Run again, it updates.
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -19,7 +19,7 @@ using Microsoft.Win32;
 static class Setup
 {
     const string Name = "DXSpider Desk";
-    const string OldName = "Cluster Agent"; // nazwa do wersji 1.0.0
+    const string OldName = "Cluster Agent"; // name up to version 1.0.0
     static readonly bool Pl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
     static string T(string pl, string en) { return Pl ? pl : en; }
 
@@ -33,7 +33,7 @@ static class Setup
         bool first;
         using (new Mutex(true, @"Local\DXSpiderDeskSetup", out first))
         {
-            // Drugie kliknięcie instalatora, gdy pierwszy jeszcze pracuje.
+            // The installer clicked a second time while the first one is still working.
             if (!first) return 4;
             if (args.Length > 0 && args[0] == "/quiet")
             {
@@ -46,7 +46,7 @@ static class Setup
         }
     }
 
-    // Jedno okno i jeden przycisk. Na koniec program otwiera się sam.
+    // One window and one button. At the end the program opens by itself.
     class SetupWindow : Form
     {
         public bool Done;
@@ -69,7 +69,7 @@ static class Setup
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
-            // Skala z całego ekranu: CreateGraphics() okna utworzyłoby je za wcześnie, w złym rozmiarze i miejscu.
+            // Scale taken from the whole screen: the form's CreateGraphics() would create the window too early, with the wrong size and position.
             float scale;
             using (var g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
             text.MaximumSize = new Size((int)(420 * scale), 0);
@@ -141,7 +141,7 @@ static class Setup
             }
         }
 
-        // Zamyka program tak jak krzyżyk w oknie: kończy on wtedy zmianę, która trwa na serwerze. Nigdy go nie zabija.
+        // Closes the program just like the X button: it then finishes a change in progress on the server. Never kills it.
         void CloseProgram()
         {
             for (int i = 0; !cancelled && Running(); i++)
@@ -153,7 +153,7 @@ static class Setup
             }
         }
 
-        // Samego kopiowania plików nie przerywa.
+        // The file copying itself is not interrupted.
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             if (copying && e.CloseReason != CloseReason.WindowsShutDown) e.Cancel = true;
@@ -190,7 +190,7 @@ static class Setup
         finally { try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
-    // Procesy z katalogu programu, także pod dawną nazwą: okno albo jego node.exe.
+    // Processes from the program's directory, also under the old name: the window or its node.exe.
     static System.Collections.Generic.List<Process> Ours()
     {
         var found = new System.Collections.Generic.List<Process>();
@@ -214,7 +214,7 @@ static class Setup
         Directory.CreateDirectory(programs);
         using (var zip = new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("app.zip"))) zip.ExtractToDirectory(fresh);
         bool moved = MoveData(true);
-        // Najpierw cały nowy program, dopiero potem zamiana, żeby przerwana aktualizacja nie zostawiła połowy.
+        // The whole new program first and only then the swap, so that an interrupted update does not leave half of it.
         if (Directory.Exists(target)) Directory.Move(target, old);
         try { Directory.Move(fresh, target); }
         catch { if (Directory.Exists(old)) Directory.Move(old, target); if (moved) MoveData(false); throw; }
@@ -243,7 +243,7 @@ static class Setup
         RemoveOld(Path.Combine(programs, OldName));
     }
 
-    // Ustawienia, dziennik i profile zapisane pod dawną nazwą programu. Istniejących danych nie nadpisuje.
+    // Settings, action log and profiles saved under the program's old name. Existing data is not overwritten.
     static bool MoveData(bool forward)
     {
         string data = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -253,7 +253,7 @@ static class Setup
         return true;
     }
 
-    // Program pod dawną nazwą: tylko katalog, który na pewno jest nasz, jego skróty i wpis w Ustawieniach Windows.
+    // The program under its old name: only a directory that is certainly ours, its shortcuts and its entry in Windows Settings.
     static void RemoveOld(string folder)
     {
         if (!File.Exists(Path.Combine(folder, @"app\server.js"))) return;
@@ -268,7 +268,7 @@ static class Setup
     }
 }
 
-// Czy plik ma ważny podpis Microsoftu. Sprawdza to sam Windows (WinVerifyTrust).
+// Does the file have a valid Microsoft signature. Windows itself checks this (WinVerifyTrust).
 static class Signature
 {
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -285,7 +285,7 @@ static class Signature
         Marshal.StructureToPtr(info, memory, false);
         try
         {
-            // Bez okien (Ui 2), podpis pliku (Union 1).
+            // No windows (Ui 2), file signature (Union 1).
             var data = new TrustData { Size = Marshal.SizeOf(typeof(TrustData)), Ui = 2, Union = 1, File = memory };
             if (WinVerifyTrust(new IntPtr(-1), ref action, ref data) != 0) return false;
         }

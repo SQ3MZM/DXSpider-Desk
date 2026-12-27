@@ -1,4 +1,4 @@
-// Powitanie, ogłoszenia i poczta sysopa. Ładuje się dopiero po otwarciu zakładki.
+// Welcome text, announcements and the sysop's mail. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { api, ask, el, message, table } from './api.js';
 
@@ -14,7 +14,7 @@ export function startMail({ view }) {
   async function load() {
     try {
       const r = await api('/api/mail', {});
-      // Nie nadpisujemy powitania, które ktoś właśnie poprawia.
+      // Do not overwrite a welcome text that someone is editing right now.
       if (!changed) motd.elements.text.value = r.motd.text;
       view.querySelector('#motdHint').textContent = r.motd.others.length ? t`Na serwerze są też osobne powitania: ${r.motd.others.join(', ')}. Część osób widzi je zamiast tego.` : '';
       list.replaceChildren(r.mail.length ? table([t('Data'), t('Od'), t('Do'), t('Temat'), ''], r.mail.map((m) => {

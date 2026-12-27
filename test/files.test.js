@@ -64,7 +64,7 @@ test('odłożone pliki: lista, przywracanie bez nadpisania, zamiana z .bak, kaso
   for (const f of ['connect/README', 'connect/../x.bak', "connect/a'b.bak", 'local/DXVars.pm', 'connect/sr0bbb-1']) assert.equal(isParked(f), false, f);
 });
 test('karta: pola z bazy, bez hasła', { skip }, () => {
-  sh(`mkdir -p ${root}/local_data; printf 'SP0ABCD\\t{"name":"Zły"}\\nSP0ABC\\t{"call":"SP0ABC","sort":"U","name":"Jan","passwd":"tajne\\\\"x","priv":5,"lastin":1700000000,"connlist":[[1,2],[1700000000,1700000100,"x"]]}\\n' > ${root}/local_data/user_json`); // zmyślone hasło, shipshape:allow-secret
+  sh(`mkdir -p ${root}/local_data; printf 'SP0ABCD\\t{"name":"Zły"}\\nSP0ABC\\t{"call":"SP0ABC","sort":"U","name":"Jan","passwd":"tajne\\\\"x","priv":5,"lastin":1700000000,"connlist":[[1,2],[1700000000,1700000100,"x"]]}\\n' > ${root}/local_data/user_json`); // made-up password, shipshape:allow-secret
   const { out } = sh(cardCommand(root, 'SP0ABC'));
   assert.ok(!out.includes('tajne'));
   const c = parseCard(out);

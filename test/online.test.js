@@ -36,7 +36,7 @@ test('powitanie w kawałkach: liczy się ostatnie pytanie, a program niczego nie
   const { port } = server.address();
   const open = (done) => { const s = net.connect(port, '127.0.0.1', () => done(null, s)); };
   assert.deepEqual(await greeting(open, 3000, 300), { state: 'login', prompt: 'login:' });
-  // Serwer zabrania przekierowań: wystarczy odpowiedź widziana z tego komputera.
+  // The server forbids forwarding: the answer seen from this computer is enough.
   const refusing = { forwardOut: (...a) => a.at(-1)(Object.assign(new Error(), { reason: 1 })) };
   assert.deepEqual(await askPrompt(refusing, { host: '127.0.0.1', port }), { prompt: 'login:', answers: true });
   assert.equal(got, 0);
@@ -49,7 +49,7 @@ test('skrypt połączenia czeka na to, o co pyta partner', () => {
   assert.match(text({ type: 'dxnet', prompt: 'callsign :' }), /^'callsign :' 'SR0AAA-2'$/m);
   assert.match(text({}), /^'login:' 'SR0AAA-2'$/m);
   assert.match(text({ prompt: "x' 'y" }), /^'login:' 'SR0AAA-2'$/m);
-  assert.match(text({ type: 'spider', link: 'sshPassword', theirPassword: 'abc12345', prompt: 'call:' }), /^'login:' 'SR0AAA-2'$/m); // zmyślone hasło, shipshape:allow-secret
+  assert.match(text({ type: 'spider', link: 'sshPassword', theirPassword: 'abc12345', prompt: 'call:' }), /^'login:' 'SR0AAA-2'$/m); // made-up password, shipshape:allow-secret
   assert.match(text({ type: 'clx' }), /^set\/clx SR0XXX-3$/m);
   assert.match(text({ type: 'dxnet' }), /^set\/dxnet SR0XXX-3$/m);
 });

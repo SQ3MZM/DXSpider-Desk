@@ -1,8 +1,8 @@
-// „Szukaj w internecie”: zwykły odnośnik, więc wyniki otwierają się w przeglądarce i nic nie wychodzi bez kliknięcia.
+// "Search the web": an ordinary link, so results open in the browser and nothing is sent without a click.
 import { el } from './api.js';
 import { t } from './i18n.js';
 
-// Z treści błędu zostaje to, po czym da się coś znaleźć. Hasła, adresy, katalogi i znaki nie idą do wyszukiwarki.
+// Only the searchable part of an error message is kept. Passwords, addresses, directories and callsigns do not go to the search engine.
 export function searchable(text) {
   return text
     .replace(/(passw|passphrase|has[łl]o).*/is, ' ')

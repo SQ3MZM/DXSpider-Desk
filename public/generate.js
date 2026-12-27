@@ -1,9 +1,9 @@
-// Składnia według kodu DXSpider (gałąź mojo, 1.57). Bez DOM, używane też w testach.
+// Syntax follows the DXSpider source (mojo branch, 1.57). No DOM, also used in tests.
 
 import { language, t } from './i18n.js';
 
-// Typ mówi tylko Twojemu DXSpiderowi, jak rozmawiać z partnerem. CLX dostaje zdalne komendy jako PC84/85 zamiast PC34/35,
-// a CLX i DXNet, inaczej niż AK1A, dostają też raporty WCY.
+// The type only tells your own DXSpider how to talk to the partner. CLX gets remote commands as PC84/85 instead of PC34/35,
+// and CLX and DXNet, unlike AK1A, also get WCY reports.
 export const NODE_TYPES = {
   spider: ['DXSpider', 'set/spider'],
   ccluster: ['CC Cluster', 'set/ccluster'],
@@ -20,11 +20,11 @@ const LOCATOR = /^[A-R]{2}\d\d([A-X]{2})?$/;
 const SSH_KEY = /^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)) AAAA[A-Za-z0-9+/]{40,300}={0,3}$/;
 const ROOT = /^\/[A-Za-z0-9._\/-]+$/;
 
-// O co node może pytać przy logowaniu. Skrypt połączenia czeka dokładnie na taki tekst, więc obcy tekst z sieci tu nie wejdzie.
-// DXNet pisze ze spacją: „Callsign :”.
+// What a node may ask at login. The connect script waits for exactly this text, so no foreign text from the network gets in here.
+// DXNet writes it with a space: "Callsign :".
 export const PROMPTS = ['login', 'callsign', 'call', 'sign', 'username', 'user'].flatMap((x) => [`${x}:`, `${x} :`]);
 
-// Jak łączymy się z nodem. SSH umie DXSpider od builda 978, po obu stronach.
+// How we connect to the node. DXSpider supports SSH since build 978, needed on both sides.
 export const LINKS = {
   telnet: 'Telnet',
   get sshKey() { return t('SSH, logowanie kluczem'); },
@@ -59,7 +59,7 @@ function reader(input) {
     password: (k, required) => check(k, raw(k), PASSWORD, t('6–32 znaki: litery bez ogonków, cyfry, . _ -'), required),
     locator: (k) => check(k, raw(k).toUpperCase(), LOCATOR, t('Lokator, np. KO00 albo KO00AA'), false),
     root: (k) => check(k, raw(k).replace(/\/+$/, ''), ROOT, t('Pełna ścieżka, np. /spider'), true),
-    // Bez komentarza na końcu wiersza, bo to zwykle czyjś login i nazwa komputera.
+    // Without the comment at the end of the line, because it is usually someone's login and computer name.
     key: (k, required) => check(k, raw(k).split(/\s+/).slice(0, 2).join(' '), SSH_KEY, t('Cały klucz publiczny w jednym wierszu, np. ssh-ed25519 AAAA…'), required),
     text: (k) => check(k, ascii(raw(k)), /^[^\x00-\x1f\x7f-\uffff{};%]{1,60}$/, t('Do 60 znaków, bez { } ; %'), false),
     port: (k, required) => {
@@ -73,7 +73,7 @@ function reader(input) {
 const done = (errors, blocks) => (Object.keys(errors).length ? { errors, blocks: [] } : { errors, blocks: blocks() });
 const lines = (...a) => a.flat().filter((x) => x !== false && x !== '' && x != null).join('\n');
 
-// Hasło konta na MOIM nodzie: none = bez zmian, set = nadaję teraz, existing = nadał je już ktoś inny.
+// Password of the account on MY node: none = no change, set = I am setting it now, existing = someone else has already set it.
 function accountPassword(r, input) {
   const mode = input.pwMode || 'none';
   if (!['none', 'set', 'existing'].includes(mode)) r.errors.pwMode = t('Wybierz z listy');
@@ -134,8 +134,8 @@ function linkType(r, input) {
   return link;
 }
 
-// Przed linkiem SSH: czy mój node ma włączone SSH i czy klucz serwera partnera jest ten, który podał jego operator.
-// Bez zapisanego klucza DXSpider przy pierwszym połączeniu uwierzy każdemu serwerowi.
+// Before an SSH link: is SSH enabled on my node, and is the partner's server key the one given by its operator.
+// Without a saved key DXSpider would trust any server on the first connection.
 function trustScript(root, host, port, key) {
   const file = `${root}/local_data/ssh/known_hosts`;
   const id = Number(port) === 22 ? host.toLowerCase() : `[${host.toLowerCase()}]:${port}`;
@@ -150,7 +150,7 @@ function trustScript(root, host, port, key) {
     ] : [t("echo 'SSH jest włączone. Klucz serwera partnera zapisze się przy pierwszym połączeniu, bez sprawdzenia.'")]));
 }
 
-const script = (...a) => lines('(', 'set -e', ...a, ')'); // w nawiasach, żeby po wklejeniu ręcznie „exit” nie zamknął sesji SSH
+const script = (...a) => lines('(', 'set -e', ...a, ')'); // in parentheses, so that "exit" does not close the SSH session when pasted by hand
 const fail = (text) => `{ echo '${text}'; exit 1; }`;
 
 export function newNode(input) {
@@ -203,7 +203,7 @@ export function newNode(input) {
         title: t('2. Skrypt połączenia'),
         where: t('Wklej w SSH jako użytkownik, na którym działa DXSpider. Istniejący plik dostanie kopię .bak.'),
         text: lines(
-          // Plik z hasłem od początku czyta tylko właściciel.
+          // From the very start only the owner can read the file with the password.
           `if [ -e ${file} ]; then cp -p ${file} ${file}.bak; else ( umask 077; : > ${file} ); fi`,
           `cat > ${file} <<'KONIEC'`,
           connectScript(host, port, myNode, theirPassword, link, prompt),
@@ -262,7 +262,7 @@ export function newNode(input) {
   });
 }
 
-// Zmiany istniejących kont i linków: [nazwa, co się stanie (do potwierdzenia)].
+// Changes to existing accounts and links: [name, what will happen (to confirm)].
 export const ACTIONS = {
   get password() { return [t('Nowe hasło na moim nodzie'), t('dostanie nowe hasło, a stare przestanie działać')]; },
   get noPassword() { return [t('Usuń hasło na moim nodzie'), t('będzie mógł łączyć się bez hasła, czyli każdy może się pod niego podszyć')]; },
@@ -330,7 +330,7 @@ export function newChange(input) {
             `[ -f ${file} ] || ${fail(t`Nie ma skryptu połączenia dla ${call}. To partner łączy się do Ciebie.`)}`,
             `[ "$(grep -ciE '${connectLine}' ${file})" = 1 ] && ! grep -qviE ${usual.map((x) => `-e "${x.replaceAll('$', '\\$')}"`).join(' ')} ${file} || ${fail(t('Nietypowy skrypt połączenia. Popraw go ręcznie.'))}`,
             ...(link === 'sshKey' || theirPassword ? [] : [
-              // Bez nowego hasła zostaje to, które już jest w skrypcie.
+              // Without a new password the one already in the script stays.
               `haslo="$(grep -iE "${passLine}" ${file} | head -n 1 || true)"`,
               link === 'sshPassword' && `[ -n "$haslo" ] || ${fail(t('W skrypcie nie ma hasła, a SSH bez klucza go wymaga. Wpisz hasło.'))}`]),
             `cp -p ${file} ${file}.bak`,
@@ -348,13 +348,13 @@ export function newChange(input) {
         `grep -iE '${connectLine}' ${file}`)];
       case 'theirPassword': return [ssh(t('Nowe hasło w skrypcie połączenia'),
         `[ -f ${file} ] || ${fail(t`Nie ma skryptu połączenia dla ${call}. To partner łączy się do Ciebie.`)}`,
-        // Link kluczem SSH: DXSpider odrzuca skrypt, w którym jest i klucz, i hasło.
+        // Link with an SSH key: DXSpider rejects a script that has both a key and a password.
         `! grep -qiE '^[[:space:]]*auth[[:space:]]+key' ${file} || ${fail(t('Ten link loguje się kluczem SSH, a nie hasłem. Nic nie zmieniłem.'))}`,
         `wszystkie="$(grep -ciE '^[^#]*ssw' ${file} || true)"`,
         `pasujace="$(grep -ciE "${passLine}" ${file} || true)"`,
         `[ "$wszystkie" = "$pasujace" ] && [ "$wszystkie" -le 1 ] || ${fail(t('Nietypowy skrypt połączenia. Popraw go ręcznie.'))}`,
         `cp -p ${file} ${file}.bak`,
-        // Wzór przez wejście, bo parametry poleceń widać na liście procesów serwera.
+        // The pattern goes through standard input, because command arguments are visible in the server's process list.
         `if [ "$pasujace" = 1 ]; then sed -E -f - ${file}.bak > ${file} <<'KONIEC'`,
         `/${passLine.replaceAll('\\"', '"')}/I s/['"][^'"[:space:]]*['"][[:space:]]*$/'${theirPassword}'/`,
         'KONIEC',
@@ -374,12 +374,12 @@ export function newChange(input) {
       default: return [ssh(t('Usunięcie z crontaba, odłożenie skryptu i filtrów'),
         `if [ -f ${cron} ]; then cp -p ${cron} ${cron}.bak; sed -E "/${job}/I d" ${cron}.bak > ${cron}; fi`,
         'kiedy="$(date +%Y%m%d%H%M%S)"',
-        // Filtry DXSpider trzyma osobno i usunięcie konta ich nie rusza.
-        // Nazwę skryptu ktoś mógł zapisać wielkimi literami, a mapa pokazuje i takie.
+        // DXSpider keeps filters separately and removing an account does not touch them.
+        // Someone may have saved the script name in capital letters, and the map shows those too.
         `for f in $(find ${root}/connect/ -maxdepth 1 ! -type d \\( -iname '${call}' -o -iname '${call}.bak' \\)) ${[call, call.toLowerCase()].flatMap((c) => [`${root}/filter/*/${c}.pl`, `${root}/filter/*/in_${c}.pl`]).join(' ')}; do`,
         t('  if [ -f "$f" ] || [ -L "$f" ]; then mv "$f" "$f.usuniety-$kiedy"; echo "Odłożono: $f"; fi'),
         'done',
-        // Ręcznie pisanych plików nie zmieniamy, tylko je wskazujemy.
+        // Hand-written files are not changed, we only point them out.
         `gdzie="$(grep -rlIiwF --exclude='*.bak' --exclude='*.usuniety-*' -e '${call}' ${root}/local_cmd ${root}/scripts ${root}/local ${root}/local_data/hop_table.pl ${root}/local_data/badnode 2>/dev/null || true)"`,
         t`if [ -n "$gdzie" ]; then echo 'Znak występuje jeszcze w plikach (sprawdź ręcznie):'; echo "$gdzie"; fi`,
         t("echo 'Usunięto.'")), dx(`disconnect ${call}`, `delete/user ${call}`)];

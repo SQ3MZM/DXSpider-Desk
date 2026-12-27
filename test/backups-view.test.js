@@ -1,4 +1,4 @@
-// Zakładka Kopie z podstawionym oknem i serwerem.
+// The Backups tab with a fake window and server.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

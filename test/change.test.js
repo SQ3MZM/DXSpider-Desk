@@ -1,4 +1,4 @@
-// Skrypty zmian uruchamiane w prawdziwej powłoce, na próbnych plikach.
+// Change scripts run in a real shell, on sample files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ const LINK = `timeout 60
 connect telnet stary.example.org 7300
 'login:' 'SR0ME-1'
 'password:' 'stare123'
-`; // zmyślone hasło, shipshape:allow-secret
+`; // made-up password, shipshape:allow-secret
 function world(t, { cron = CRON, link = LINK } = {}) {
   const root = spawnSync('sh', ['-c', 'mktemp -d'], { encoding: 'utf8' }).stdout.trim();
   t.after(() => sh(`rm -rf "\${1:?}"`, root));
@@ -42,8 +42,8 @@ test('nowy adres zmienia tylko jeden wiersz i zostawia kopię', { skip }, (t) =>
   assert.equal(w.read('connect/sr0aaa-1.bak'), LINK);
 });
 test('hasło u partnera: zmiana, dopisanie i odmowa przy nietypowym skrypcie', { skip }, (t) => {
-  const pw = { theirPassword: 'nowe5678' }; // zmyślone hasło, shipshape:allow-secret
-  // hasła nie wolno podać w parametrze zewnętrznego polecenia, bo widać je na liście procesów
+  const pw = { theirPassword: 'nowe5678' }; // made-up password, shipshape:allow-secret
+  // the password must not be passed as an argument of an external command, because it shows up in the process list
   const { text } = newChange({ myNode: 'SR0ME-1', root: '/spider', call: 'SR0AAA-1', action: 'theirPassword', ...pw }).blocks[0];
   assert.ok(text.split('\n').every((l) => !l.includes(pw.theirPassword) || !/\bsed\b/.test(l)));
   let w = world(t);
@@ -52,7 +52,7 @@ test('hasło u partnera: zmiana, dopisanie i odmowa przy nietypowym skrypcie', {
   w = world(t, { link: LINK.split('\n').slice(0, 3).join('\n') + '\n' });
   assert.equal(w.run('theirPassword', pw).status, 0);
   assert.equal(w.read('connect/sr0aaa-1'), LINK.replace('stare123', 'nowe5678'));
-  const odd = `${LINK}'password again:' 'stare123'\n`; // zmyślone hasło, shipshape:allow-secret
+  const odd = `${LINK}'password again:' 'stare123'\n`; // made-up password, shipshape:allow-secret
   w = world(t, { link: odd });
   const r = w.run('theirPassword', pw);
   assert.equal(r.status, 1);
@@ -89,11 +89,11 @@ echo 'set/hops SR0AAA-1 5' > scripts/startup; echo 'set/hops SR0AAA-11 5' > scri
   assert.match(r.stdout, /sprawdź ręcznie\):\n\S+\/scripts\/startup\nUsunięto/);
   const left = sh(`cd ${at}; ls -d connect/* filter/*/*; cat scripts/startup`).stdout.replace(/usuniety-\d{14}/g, 'usuniety');
   assert.deepEqual(left.trim().split('\n').sort(), ['connect/sr0aaa-1.bak.usuniety', 'connect/sr0aaa-1.usuniety', 'filter/route/sr0bbb-1.pl', 'filter/spots/SR0AAA-1.pl.usuniety', 'filter/spots/SR0AAA-11.pl', 'filter/spots/in_SR0AAA-1.pl.usuniety', 'filter/spots/node_default.pl', 'set/hops SR0AAA-1 5'].sort());
-  // Drugi raz: nie ma już czego odkładać, ale to nie błąd.
+  // Second time: there is nothing left to set aside, but that is not an error.
   assert.equal(w.run('removeNode').status, 0);
 });
 test('link przez SSH: adres zmienia się tak samo, a do skryptu z kluczem nie trafia hasło', { skip }, (t) => {
-  const pw = { theirPassword: 'nowe5678' }; // zmyślone hasło, shipshape:allow-secret
+  const pw = { theirPassword: 'nowe5678' }; // made-up password, shipshape:allow-secret
   const link = LINK.replace('telnet stary.example.org 7300', 'ssh stary.example.org 7322');
   const key = link.replace(/'password:'.*\n/, 'auth key\n');
   let w = world(t, { link });

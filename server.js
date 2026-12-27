@@ -1,4 +1,4 @@
-// Lokalny serwer strony. Słucha tylko na tym komputerze i podaje tylko pliki z listy.
+// Local page server. Listens only on this computer and serves only the files on the list.
 import { setLanguage, t } from './public/i18n.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -42,7 +42,7 @@ const FILES = {
 
 const json = (res, status, data) => res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(data));
 
-// Zwraca treść zapytania albo null, gdy odpowiedź już poszła. Obca strona w przeglądarce dostaje odmowę.
+// Returns the request body, or null when a response has already been sent. A foreign page in the browser is refused.
 async function readBody(req, res) {
   const origin = req.headers.origin;
   if ((origin && !HOSTS.some((h) => origin === `http://${h}`)) || req.headers['content-type'] !== 'application/json') return json(res, 403, { error: 'Odmowa' }), null;
@@ -50,7 +50,7 @@ async function readBody(req, res) {
     const parts = [];
     let size = 0;
     for await (const part of req) {
-      // Nadmiar czytamy bez zapamiętywania: przerwanie w środku zerwałoby połączenie zamiast odpowiedzi.
+      // The excess is read without being kept: stopping halfway would drop the connection instead of sending a response.
       if ((size += part.length) > 10000000) break;
       if (size <= 100000) parts.push(part);
     }
@@ -65,7 +65,7 @@ async function readBody(req, res) {
 
 const ACTIONS = { '/api/connect': 'connect', '/api/execute': 'execute', '/api/logs': 'logs', '/api/online': 'nodeOnline', '/api/history': 'connections', '/api/overview': 'partners', '/api/partner': 'partner', '/api/users': 'users', '/api/user': 'lookup', '/api/backup': 'backup', '/api/backups': 'backups', '/api/backup-files': 'backupFiles', '/api/backup-clean': 'cleanBackups', '/api/restore': 'restore', '/api/spots': 'spots', '/api/blocks': 'blocks', '/api/block': 'block', '/api/filters': 'filters', '/api/filter': 'filter', '/api/health': 'health', '/api/mail': 'mail', '/api/motd': 'motd', '/api/announce': 'announce', '/api/letter': 'letter', '/api/letter-send': 'sendLetter', '/api/letter-delete': 'deleteLetter', '/api/card': 'card', '/api/file': 'file', '/api/file-save': 'saveFile', '/api/parked': 'parked', '/api/unpark': 'unpark', '/api/park-drop': 'dropParked', '/api/restart': 'restart', '/api/update': 'update', '/api/stats': 'stats', '/api/command': 'command', '/api/backup-get': 'fetchBackup', '/api/keys': 'keys', '/api/check': 'check', '/api/node-keys': 'nodeKeys', '/api/node-prompt': 'nodePrompt', '/api/auto-backup': 'autoBackup' };
 
-// Moduł SSH ładuje się dopiero przy próbie połączenia.
+// The SSH module loads only on the first connection attempt.
 let session;
 async function node(req, res) {
   if (req.url === '/api/status' && req.method === 'GET') return json(res, 200, session ? session.status() : { state: 'off' });
@@ -84,7 +84,7 @@ async function node(req, res) {
   }
 }
 
-// Okno zamknięte: kończymy, ale nie w środku zmiany na serwerze. Ponowne otwarcie strony to odwołuje.
+// Window closed: we quit, but not in the middle of a change on the server. Opening the page again cancels this.
 let quitting;
 function quit() {
   if (!process.env.WINDOW || quitting) return;

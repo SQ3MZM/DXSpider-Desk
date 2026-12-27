@@ -1,4 +1,4 @@
-﻿# Rysuje ikonę: node w środku i trzech partnerów. Wynik: windows/ikona.ico i public/icon.png.
+﻿# Draws the icon: a node in the middle and three partners. Output: windows/ikona.ico and public/icon.png.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path $PSScriptRoot

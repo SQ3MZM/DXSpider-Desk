@@ -1,4 +1,4 @@
-// Spoty na żywo i blokady. Ładuje się dopiero po otwarciu zakładki.
+// Live spots and blocks. Loads only when the tab is opened.
 import { locale, t } from './i18n.js';
 import { api, ask, el, message, table } from './api.js';
 
@@ -30,7 +30,7 @@ export function startSpots({ view, visible }) {
     return b;
   };
 
-  // Zablokowani znikają od razu, choć ich stare spoty są jeszcze na liście.
+  // Blocked ones disappear at once, even though their old spots are still on the list.
   function drawSuspects() {
     const left = suspects.filter((x) => !blocked.has(x.call));
     odd.hidden = !left.length;
@@ -64,7 +64,7 @@ export function startSpots({ view, visible }) {
       const r = await api('/api/spots', {});
       const next = JSON.stringify([r.spots[0], r.spots.length]);
       ({ spots, suspects } = r);
-      // Tabeli nie ruszamy, gdy nic nie przyszło albo ktoś właśnie zaznacza w niej tekst.
+      // The table is left alone when nothing new has arrived or someone is selecting text in it.
       if (next !== key && !String(getSelection())) { key = next; draw(); drawSuspects(); }
     } catch (e) { info.textContent = message(e); key = ''; return; }
     if (visible()) timer = setTimeout(poll, 5000);
@@ -86,7 +86,7 @@ export function startSpots({ view, visible }) {
         const kit = r[list].filter((x) => x.kit);
         const items = known ? el('div', {}, el('p', { className: 'hint' }, t`Spoza zestawu DXSpidera, czyli dodane u Ciebie, pobrane albo ze starszej wersji: ${own.length}`), draws(own), el('p', { className: 'hint' }, t`Z zestawu DXSpidera: ${kit.length}`), draws(kit)) : draws(r[list]);
         const head = `${title}: ${r[list].length}`;
-        // Słów bywa dużo i są wulgarne, więc lista jest zwinięta.
+        // There can be many words and they are vulgar, so the list is collapsed.
         return list === 'word' ? [el('details', {}, el('summary', {}, head), items)] : [el('h4', {}, head), items];
       }), ...(r.others.length ? [el('p', { className: 'hint' }, t`Dodatkowe listy adresów na serwerze: ${r.others.map((o) => `${o.file} (${o.count})`).join(', ')}. Tych program nie zmienia.`)] : []));
     } catch (e) { lists.replaceChildren(el('p', {}, message(e))); }

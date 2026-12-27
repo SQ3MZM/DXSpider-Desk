@@ -16,7 +16,7 @@ test('przenosi serwer ze starszej wersji programu', () => {
 test('ten sam adres z innym portem albo katalogiem to osobne serwery; hasła nie ma w zapisie', () => {
   const s = store();
   const p = profiles(s);
-  const server = { host: 'a.example.org', port: '22', username: 'sysop', password: 'tajne123' }; // zmyślone hasło, shipshape:allow-secret
+  const server = { host: 'a.example.org', port: '22', username: 'sysop', password: 'tajne123' }; // made-up password, shipshape:allow-secret
   p.put(server, mine);
   p.put({ ...server, port: '2222' }, { ...mine, myNode: 'SR0BBB-2' });
   p.put(server, { ...mine, root: '/spider2' });
