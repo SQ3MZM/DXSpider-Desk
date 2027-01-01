@@ -379,6 +379,9 @@ export function newChange(input) {
         `for f in $(find ${root}/connect/ -maxdepth 1 ! -type d \\( -iname '${call}' -o -iname '${call}.bak' \\)) ${[call, call.toLowerCase()].flatMap((c) => [`${root}/filter/*/${c}.pl`, `${root}/filter/*/in_${c}.pl`]).join(' ')}; do`,
         t('  if [ -f "$f" ] || [ -L "$f" ]; then mv "$f" "$f.usuniety-$kiedy"; echo "Odłożono: $f"; fi'),
         'done',
+        // DXSpider ships connect/gb7tlh in its git repository, so an update would bring the file back (and check_build would restart the node over it).
+        `przyklad="$(cd ${root} && git ls-files connect 2>/dev/null | grep -ixF 'connect/${call}' || true)"`,
+        t`if [ -n "$przyklad" ] && (cd ${root} && git update-index --skip-worktree "$przyklad"); then echo 'To przykład dołączony do DXSpidera. Aktualizacja już go nie przywróci.'; fi`,
         // Hand-written files are not changed, we only point them out.
         `gdzie="$(grep -rlIiwF --exclude='*.bak' --exclude='*.usuniety-*' -e '${call}' ${root}/local_cmd ${root}/scripts ${root}/local ${root}/local_data/hop_table.pl ${root}/local_data/badnode 2>/dev/null || true)"`,
         t`if [ -n "$gdzie" ]; then echo 'Znak występuje jeszcze w plikach (sprawdź ręcznie):'; echo "$gdzie"; fi`,

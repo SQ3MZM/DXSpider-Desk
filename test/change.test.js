@@ -139,3 +139,14 @@ test('SSH keys: accepted only whole and without extras', () => {
   assert.equal(make(`${KEY} jan@pc`).blocks[0].text, `set/sshkey SP0ABC ${KEY}`);
   for (const bad of ['', 'ssh-ed25519 krotki', `${KEY}';id`, `ssh-rsa ${KEY.split(' ')[1]}`, KEY.split(' ')[1]]) assert.ok(make(bad).errors.theirKey, bad);
 });
+test('node removal: a script tracked by git does not come back with an update, similar ones are left alone', { skip: skip || (sh('git --version').status !== 0 && 'no git') }, (t) => {
+  const w = world(t);
+  const git = `cd ${w.root}; git -c init.defaultBranch=mojo`;
+  const made = sh(`set -e; cp ${w.root}/connect/sr0aaa-1 ${w.root}/connect/sr0aaa-11; ${git} init -q; git config user.email t@example.org; git config user.name t; git config core.autocrlf false; git add connect; git commit -qm x`);
+  assert.equal(made.status, 0, made.stderr);
+  const r = w.run('removeNode');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Aktualizacja już go nie przywróci/);
+  const after = sh(`cd ${w.root}; git status --porcelain --untracked-files=no; rm connect/sr0aaa-11; git checkout -q -f -B mojo HEAD; git reset -q --hard; ls connect`).stdout;
+  assert.match(after, /^sr0aaa-1\.usuniety-\d{14}\nsr0aaa-11\n$/);
+});

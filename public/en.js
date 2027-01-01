@@ -688,6 +688,7 @@ export const EN = {
   "Usunięcie z crontaba, odłożenie skryptu i filtrów": "Removing from the crontab, setting the script and filters aside",
   "  if [ -f \"$f\" ] || [ -L \"$f\" ]; then mv \"$f\" \"$f.usuniety-$kiedy\"; echo \"Odłożono: $f\"; fi": "  if [ -f \"$f\" ] || [ -L \"$f\" ]; then mv \"$f\" \"$f.usuniety-$kiedy\"; echo \"Set aside: $f\"; fi",
   "if [ -n \"$gdzie\" ]; then echo 'Znak występuje jeszcze w plikach (sprawdź ręcznie):'; echo \"$gdzie\"; fi": "if [ -n \"$gdzie\" ]; then echo 'The callsign still appears in these files (check by hand):'; echo \"$gdzie\"; fi",
+  "if [ -n \"$przyklad\" ] && (cd {0} && git update-index --skip-worktree \"$przyklad\"); then echo 'To przykład dołączony do DXSpidera. Aktualizacja już go nie przywróci.'; fi": "if [ -n \"$przyklad\" ] && (cd {0} && git update-index --skip-worktree \"$przyklad\"); then echo 'This is a sample shipped with DXSpider. An update will no longer bring it back.'; fi",
   "echo 'Usunięto.'": "echo 'Removed.'",
   "Wszystko wygląda dobrze.": "Everything looks good.",
   "działa od {0}, pamięć {1}": "running for {0}, memory {1}",

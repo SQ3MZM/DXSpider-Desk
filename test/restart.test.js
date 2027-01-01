@@ -22,7 +22,7 @@ test.after(() => { if (!skip) spawnSync('sh', ['-c', 'rm -rf "${1:?}"', 'x', top
 test('update: list of changes, syntax error rolled back, manual changes stop it', { skip }, () => {
   const root = `${top}/spider`;
   const push = (body, msg) => assert.equal(sh(`cd ${top}/praca; printf '%s\\n' '${body}' > perl/A.pm; git commit -qam '${msg}'; git push -q origin HEAD`).code, 0);
-  const made = sh(`cd ${top}; git init -q praca; cd praca; git config user.email t@example.org; git config user.name t; git config core.autocrlf false; mkdir perl local; echo 'package A; 1;' > perl/A.pm; echo 1 > perl/cluster.pl; git add .; git commit -qm start; cd ..; git clone -q --bare praca zrodlo.git; git -C praca remote add origin ${top}/zrodlo.git; git -c core.autocrlf=false clone -q zrodlo.git spider; git -C spider config core.autocrlf false`);
+  const made = sh(`cd ${top}; git init -q praca; cd praca; git config user.email t@example.org; git config user.name t; git config core.autocrlf false; mkdir perl local connect; echo x > connect/gb7tlh; echo 'package A; 1;' > perl/A.pm; echo 1 > perl/cluster.pl; git add .; git commit -qm start; cd ..; git clone -q --bare praca zrodlo.git; git -C praca remote add origin ${top}/zrodlo.git; git -c core.autocrlf=false clone -q zrodlo.git spider; git -C spider config core.autocrlf false`);
   assert.equal(made.code, 0, made.out);
   const check = () => sh(checkScript(root));
   assert.equal(parseCheck(check().out).count, 0);
@@ -39,6 +39,8 @@ test('update: list of changes, syntax error rolled back, manual changes stop it'
   assert.equal(r.code, 1);
   assert.match(r.out, /Nowa wersja ma błąd w perl\/A\.pm/);
   assert.match(sh(`cat ${root}/perl/A.pm`).out, /2;/);
+  sh(`rm ${root}/connect/gb7tlh`);
+  assert.ok(parseCheck(check().out), 'a removed sample script does not block the update');
   sh(`echo x >> ${root}/perl/cluster.pl`);
   assert.match(check().out, /ręcznie zmienione.*perl\/cluster\.pl/);
 });

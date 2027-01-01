@@ -76,7 +76,7 @@ async function world(t, { rows = ROWS, busy = '', throttled = '-', known = [], r
         if (info.command.startsWith('sha256sum')) { s.write(`${w.sum}\n`); s.exit(0); s.end(); return; }
         if (info.command.startsWith('cat "$HOME')) { s.write(w.file); s.exit(0); s.end(); return; }
         if (/telnet/.test(info.command)) { s.write(script); s.exit(0); s.end(); return; }
-        s.write(info.command.startsWith('ls') ? 'sr0xxx-3\nsr0zzz-4\nsr0zzz-4.bak\nREADME\n' : `$mycall = "SR0AAA-2";\n$myalias = "SP0AAA";\n$clusterport=${dxPort};\n`);
+        s.write(info.command.startsWith('ls') ? `sr0xxx-3\nsr0zzz-4\nsr0zzz-4.bak\nREADME\n${w.connect ?? ''}` : `$mycall = "SR0AAA-2";\n$myalias = "SP0AAA";\n$clusterport=${dxPort};\n`);
         s.exit(0); s.end();
       }));
       c.on('tcpip', (accept, reject, info) => { const up = net.connect(info.destPort, info.destIP); let ok = false; up.on('error', () => { if (!ok) reject(); }); up.on('connect', () => { ok = true; const s = accept(); s.on('error', () => {}); s.pipe(up).pipe(s); up.on('close', () => s.close()); }); });
@@ -418,6 +418,17 @@ test('backup clean-up: the 10 newest are untouchable, consent is required', asyn
   await session.cleanBackups({ names: [items[0].name], confirmed: true, chosen: true });
   assert.match(w.removed, new RegExp(`rm -- ${items[0].name}\\n`));
   await assert.rejects(session.restore({ name: old[0], file: '../x', confirmed: true }), /Nieprawidłowe/);
+});
+test('map: the sample GB7TLH shipped with DXSpider is hidden, a real one is shown', async (t) => {
+  const w = await world(t);
+  const { fingerprint } = await session.connect(w.input);
+  for (const [connect, shown] of [['gb7tlh\n/spider/connect/gb7tlh\n', false], ['gb7tlh\n', true]]) {
+    w.connect = connect;
+    const s = await session.connect({ ...w.input, trust: fingerprint });
+    assert.equal(s.partners.includes('GB7TLH'), shown);
+    session.disconnect();
+    await new Promise((r) => setTimeout(r, 100));
+  }
 });
 test('map: connected users without nodes and without the viewer', async (t) => {
   await connected(t);

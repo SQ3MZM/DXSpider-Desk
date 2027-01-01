@@ -52,6 +52,10 @@ test('who: format from a real node', () => {
   assert.deepEqual(parseWho(['  Callsign Type      State    Started           Name     Ave RTT Link', '    SP0AAA USER LOCL prompt   24-Dec-2026 2313Z Fred             127.0.0.1', '  SR0AAA-2 NODE DXSP indiffer 24-Dec-2026 2313Z Fred']), [
     { call: 'SP0AAA', node: false, since: '24-Dec-2026 2313Z', address: '127.0.0.1' }, { call: 'SR0AAA-2', node: true, since: '24-Dec-2026 2313Z', address: '' }]);
 });
+test('who: days 1-9 of the month have an extra space before the date', () => {
+  const [u] = parseWho(['    SP0AAA USER EXT  prompt    1-Jan-2027 0813Z Fred             192.0.2.1']);
+  assert.deepEqual(u, { call: 'SP0AAA', node: false, since: '1-Jan-2027 0813Z', address: '192.0.2.1' });
+});
 test('the commands only read', () => {
   for (const c of [overviewCommand('/spider'), usersCommand('/spider')]) assert.doesNotMatch(c.replaceAll('2>/dev/null', '').replace(/[-=]>/g, ''), />|\brm\b|\bmv\b|sudo|export_users/);
 });
